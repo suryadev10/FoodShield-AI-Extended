@@ -210,7 +210,8 @@ def upload():
     if request.method == 'GET':
         return render_template(
             'upload.html',
-            food_categories=FOOD_CATEGORIES
+            food_categories=FOOD_CATEGORIES,
+            butter_model_ready=butter_detector.is_trained()
         )
 
     conn = None

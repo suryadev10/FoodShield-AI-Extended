@@ -4903,6 +4903,31 @@ body:has(.fs-upload-page) .nav-link.active {
     background: linear-gradient(135deg, #0F2944 0%, #1B689E 100%);
 }
 
+.fs-butter-status {
+    margin-top: 1rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: 12px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #D97706;
+    color: #78350F;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+}
+
+.fs-butter-status[hidden] {
+    display: none;
+}
+
+body.dark-mode .fs-butter-status {
+    background: #272012;
+    border-color: #854D0E;
+    color: #FDE68A;
+}
+
 /* Fix unscoped dark colors on .redesigned-results for Light Mode + clean Dark Mode */
 body:not(.dark-mode) .redesigned-results .results-header,
 body:not(.dark-mode) .redesigned-results .result-card,

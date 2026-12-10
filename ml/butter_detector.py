@@ -18,6 +18,17 @@ from ml.butter_features import FEATURE_VERSION, extract_features
 
 MODEL_PATH = Path(__file__).resolve().parent / "models" / "butter_adulteration_model.joblib"
 
+EXPLAINABLE_INDICES = [
+    (7, "LAB yellowness (b* mean)"),
+    (8, "LAB yellowness spread (b* std)"),
+    (12, "HSV saturation mean"),
+    (15, "HSV brightness mean"),
+    (66, "Specular highlight ratio"),
+    (73, "Surface sharpness / grain (Laplacian variance)"),
+    (84, "Texture contrast (GLCM 0 deg)"),
+    (85, "Texture homogeneity (GLCM 0 deg)"),
+]
+
 
 class ButterDetector:
     """Lazy-loading predictor for genuine trained Butter adulteration models."""
@@ -28,6 +39,27 @@ class ButterDetector:
 
     def is_trained(self):
         return self.model_path.exists()
+
+    def get_status(self):
+        if not self.is_trained():
+            return {
+                "trained": False,
+                "model_path": str(self.model_path),
+                "feature_version": FEATURE_VERSION,
+                "message": (
+                    "Butter detection model is not trained yet because genuine "
+                    "labelled Butter training images have not been provided."
+                ),
+            }
+        bundle = self._load()
+        return {
+            "trained": True,
+            "model_path": str(self.model_path),
+            "model_name": bundle.get("model_name"),
+            "feature_version": bundle.get("feature_version"),
+            "classes": bundle.get("classes", []),
+            "trained_at": bundle.get("trained_at"),
+        }
 
     def _load(self):
         if self.bundle is None:
@@ -47,6 +79,23 @@ class ButterDetector:
                 )
             self.bundle = bundle
         return self.bundle
+
+    def _explain_features(self, features_vec, bundle):
+        """Summarize notable visual deviations vs pure-butter reference features."""
+        ref = bundle.get("pure_reference_stats")
+        if not ref:
+            return []
+        mean = np.asarray(ref["mean"], dtype=np.float64)
+        std = np.asarray(ref["std"], dtype=np.float64)
+        cues = []
+        for idx, label in EXPLAINABLE_INDICES:
+            if idx >= len(features_vec):
+                continue
+            z = float((features_vec[idx] - mean[idx]) / std[idx])
+            if abs(z) >= 1.5:
+                direction = "higher" if z > 0 else "lower"
+                cues.append(f"{label} is {abs(z):.1f} SD {direction} than pure butter baseline")
+        return cues[:4]
 
     def predict(self, image_path):
         """Run independent butter preprocessing, feature extraction, and prediction."""
@@ -72,7 +121,8 @@ class ButterDetector:
             }
 
         try:
-            features = extract_features(image_file).reshape(1, -1)
+            features_vec = extract_features(image_file)
+            features = features_vec.reshape(1, -1)
             model = bundle["model"]
             predicted_label = str(model.predict(features)[0])
 
@@ -94,6 +144,12 @@ class ButterDetector:
                     "vanaspati" if normalized_label == "adulterated" else normalized_label
                 )
 
+            cues = self._explain_features(features_vec, bundle)
+            explanation_note = (
+                "Visual feature cues (" + "; ".join(cues) + "). "
+                if cues else ""
+            ) + "Preliminary visual screening indicator only; does not prove chemical adulteration."
+
             return {
                 "success": True,
                 "model_trained": True,
@@ -106,6 +162,8 @@ class ButterDetector:
                 "probabilities": probabilities,
                 "model_used": bundle.get("model_name", "Butter Colour & Texture Classifier"),
                 "feature_version": FEATURE_VERSION,
+                "feature_cues": cues,
+                "message": explanation_note,
             }
         except Exception as err:
             return {

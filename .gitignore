@@ -22,6 +22,12 @@ dataset/butter/pure/*
 !dataset/butter/adulterated/
 dataset/butter/adulterated/*
 !dataset/butter/adulterated/.gitkeep
+!dataset/butter/metadata/
+dataset/butter/metadata/*
+!dataset/butter/metadata/.gitkeep
+!dataset/butter/metadata/inspection_report.md
+!dataset/butter/metadata/inspection_report.json
+!dataset/butter/DATASET_SOURCES.md
 
 # Local backups and temporary files
 backup/

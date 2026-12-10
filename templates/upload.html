@@ -104,6 +104,13 @@
                     </button>
                     {% endfor %}
                 </div>
+                <div id="butterModelNotice" class="fs-butter-status" role="status" hidden>
+                    {{ ui_icon('info', 'fs-inline-svg') }}
+                    <div>
+                        <strong>Butter Model Pending Training Data:</strong>
+                        The independent Butter pipeline is integrated, but no genuine labelled Butter training dataset is loaded yet. Place labelled samples in <code>dataset/butter/</code> and run <code>python -m ml.train_butter_model</code> to enable predictions.
+                    </div>
+                </div>
             </section>
 
             <!-- Workspace Grid: Image Upload + Chemical Test Info -->
@@ -289,6 +296,8 @@
 <script>
 // Food categories provided by Flask
 const foodCategories = {{ food_categories | tojson }};
+const butterModelReady = {{ (butter_model_ready | default(false)) | tojson }};
+const butterModelNotice = document.getElementById('butterModelNotice');
 
 // Preserved & enhanced elements
 const uploadForm = document.getElementById('uploadForm');
@@ -375,12 +384,20 @@ function updateWorkflowUI() {
         imageStatusPill.classList.remove('is-complete');
     }
 
-    // Analyze button & readiness text
-    const ready = hasCategory && hasImage && !isSubmitting;
-    submitBtn.disabled = !ready;
-    readinessIndicator.classList.toggle('is-ready', hasCategory && hasImage);
+    const isUntrainedButter = selectedKey === 'butter' && !butterModelReady;
+    if (butterModelNotice) {
+        butterModelNotice.hidden = !isUntrainedButter;
+    }
 
-    if (hasCategory && hasImage) {
+    // Analyze button & readiness text
+    const ready = hasCategory && hasImage && !isSubmitting && !isUntrainedButter;
+    submitBtn.disabled = !ready;
+    readinessIndicator.classList.toggle('is-ready', ready);
+
+    if (isUntrainedButter) {
+        formReadinessText.textContent =
+            'Butter model is awaiting genuine labelled training images before predictions can run.';
+    } else if (hasCategory && hasImage) {
         formReadinessText.textContent =
             'Ready to analyze ' + foodCategories[selectedKey].name + ' sample.';
     } else if (!hasCategory && !hasImage) {

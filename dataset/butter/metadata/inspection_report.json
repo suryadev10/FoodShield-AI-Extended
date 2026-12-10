@@ -1,0 +1,26 @@
+{
+  "dataset_dir": "C:\\Users\\surya\\Downloads\\Food_Adulteration_Detector-main\\dataset\\butter",
+  "total_candidate_images": 0,
+  "valid_images": 0,
+  "corrupted_count": 0,
+  "corrupted_files": [],
+  "class_counts": {
+    "adulterated": 0,
+    "pure": 0
+  },
+  "class_imbalance_ratio": null,
+  "exact_duplicate_groups": [],
+  "near_duplicate_groups": [],
+  "image_dimensions": {
+    "width_min": null,
+    "width_median": null,
+    "width_max": null,
+    "height_min": null,
+    "height_median": null,
+    "height_max": null
+  },
+  "metadata_rows_loaded": 0,
+  "images_missing_metadata": [],
+  "unique_batches": 0,
+  "ready_for_training": false
+}

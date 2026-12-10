@@ -17,6 +17,9 @@ dataset/features/*
 !dataset/butter/
 dataset/butter/*
 !dataset/butter/README.md
+!dataset/butter/DATASET_SOURCES.md
+!dataset/butter/metadata/inspection_report.md
+!dataset/butter/metadata/inspection_report.json
 
 backup/
 app_backup_*.py
