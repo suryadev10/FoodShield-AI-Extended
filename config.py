@@ -46,6 +46,11 @@ FOOD_CATEGORIES = {
         "name": "Cinnamon Powder",
         "adulterants": ["peanut_shell", "walnut_shell", "wood_sawdust"],
         "common_adulterant": "wood_sawdust"
+    },
+    "butter": {
+        "name": "Butter",
+        "adulterants": ["vanaspati", "margarine", "starch", "artificial_colour", "excess_moisture"],
+        "common_adulterant": "vanaspati"
     }
 }
 

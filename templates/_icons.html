@@ -134,6 +134,13 @@
     <circle cx="7.5" cy="10" r="0.9" fill="currentColor" stroke="none"/>
     <circle cx="16.5" cy="16" r="0.9" fill="currentColor" stroke="none"/>
 </svg>
+{% elif name == 'butter' %}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 14h14l1 3H4l1-3z"/>
+    <path d="M6.5 14V9.5a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5V14"/>
+    <path d="M9.5 8v6M13 8v6"/>
+    <path d="M3 17h18"/>
+</svg>
 {% elif name == 'oil' %}
 <svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 3s6 6.8 6 11a6 6 0 1 1-12 0c0-4.2 6-11 6-11z"/>
@@ -183,6 +190,8 @@
     {{ ui_icon('red_chilli', cls) }}
 {% elif key == 'cinnamon' %}
     {{ ui_icon('cinnamon', cls) }}
+{% elif key == 'butter' %}
+    {{ ui_icon('butter', cls) }}
 {% elif key == 'oil-fats' %}
     {{ ui_icon('oil', cls) }}
 {% elif key == 'sugar-confectionery' %}

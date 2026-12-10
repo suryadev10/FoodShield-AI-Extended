@@ -1,0 +1,117 @@
+"""
+Independent Butter adulteration image detector.
+
+Uses Butter-specific preprocessing and 92-dim colour/gloss/texture features
+(ml.butter_features) and loads its own saved model artifact:
+    ml/models/butter_adulteration_model.joblib
+
+Completely isolated from the five existing protected detectors (milk, turmeric,
+black pepper, red chilli, cinnamon). Never fabricates predictions if no trained
+Butter model artifact exists.
+"""
+from pathlib import Path
+
+import joblib
+import numpy as np
+
+from ml.butter_features import FEATURE_VERSION, extract_features
+
+MODEL_PATH = Path(__file__).resolve().parent / "models" / "butter_adulteration_model.joblib"
+
+
+class ButterDetector:
+    """Lazy-loading predictor for genuine trained Butter adulteration models."""
+
+    def __init__(self, model_path=MODEL_PATH):
+        self.model_path = Path(model_path)
+        self.bundle = None
+
+    def is_trained(self):
+        return self.model_path.exists()
+
+    def _load(self):
+        if self.bundle is None:
+            if not self.model_path.exists():
+                raise FileNotFoundError(
+                    "Butter detection model has not been trained yet. "
+                    "Place genuine labelled butter images in dataset/butter/ and run "
+                    "python -m ml.train_butter_model to train "
+                    "ml/models/butter_adulteration_model.joblib."
+                )
+            bundle = joblib.load(self.model_path)
+            saved_version = bundle.get("feature_version")
+            if saved_version != FEATURE_VERSION:
+                raise ValueError(
+                    f"Incompatible butter feature version: expected {FEATURE_VERSION}, "
+                    f"found {saved_version}."
+                )
+            self.bundle = bundle
+        return self.bundle
+
+    def predict(self, image_path):
+        """Run independent butter preprocessing, feature extraction, and prediction."""
+        image_file = Path(image_path)
+        if not image_file.exists():
+            return {
+                "success": False,
+                "error": "Uploaded butter image was not found.",
+            }
+
+        try:
+            bundle = self._load()
+        except FileNotFoundError as err:
+            return {
+                "success": False,
+                "model_trained": False,
+                "error": str(err),
+            }
+        except Exception as err:
+            return {
+                "success": False,
+                "error": f"Failed to load butter model: {err}",
+            }
+
+        try:
+            features = extract_features(image_file).reshape(1, -1)
+            model = bundle["model"]
+            predicted_label = str(model.predict(features)[0])
+
+            confidence = None
+            probabilities = {}
+            if hasattr(model, "predict_proba"):
+                probs = model.predict_proba(features)[0]
+                classes = [str(c) for c in getattr(model, "classes_", bundle.get("classes", []))]
+                confidence = float(np.max(probs))
+                probabilities = {cls: float(p) for cls, p in zip(classes, probs)}
+
+            normalized_label = predicted_label.strip().lower()
+            is_pure = normalized_label in ("pure", "unadulterated", "genuine")
+            is_adulterated = not is_pure
+
+            adulterant_detected = None
+            if is_adulterated:
+                adulterant_detected = (
+                    "vanaspati" if normalized_label == "adulterated" else normalized_label
+                )
+
+            return {
+                "success": True,
+                "model_trained": True,
+                "food": "Butter",
+                "predicted_class": predicted_label,
+                "prediction": "adulterated" if is_adulterated else "pure",
+                "is_adulterated": is_adulterated,
+                "adulterant_detected": adulterant_detected,
+                "confidence": confidence,
+                "probabilities": probabilities,
+                "model_used": bundle.get("model_name", "Butter Colour & Texture Classifier"),
+                "feature_version": FEATURE_VERSION,
+            }
+        except Exception as err:
+            return {
+                "success": False,
+                "error": f"Butter prediction failed: {err}",
+            }
+
+
+butter_detector = ButterDetector()

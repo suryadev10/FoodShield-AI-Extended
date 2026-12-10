@@ -13,6 +13,15 @@ dataset/*
 dataset/features/*
 !dataset/features/red_chilli_features.csv
 !dataset/features/cinnamon_features.csv
+!dataset/butter/
+dataset/butter/*
+!dataset/butter/README.md
+!dataset/butter/pure/
+dataset/butter/pure/*
+!dataset/butter/pure/.gitkeep
+!dataset/butter/adulterated/
+dataset/butter/adulterated/*
+!dataset/butter/adulterated/.gitkeep
 
 # Local backups and temporary files
 backup/

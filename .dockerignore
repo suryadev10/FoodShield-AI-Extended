@@ -14,6 +14,9 @@ dataset/*
 dataset/features/*
 !dataset/features/red_chilli_features.csv
 !dataset/features/cinnamon_features.csv
+!dataset/butter/
+dataset/butter/*
+!dataset/butter/README.md
 
 backup/
 app_backup_*.py

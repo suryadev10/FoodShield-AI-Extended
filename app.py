@@ -27,6 +27,7 @@ from ml.ftir_detector import ftir_detector
 from ml.pepper_detector import black_pepper_detector
 from ml.milk_detector import predict as milk_predict
 from ml.new_food_detector import chilli_detector, cinnamon_detector
+from ml.butter_detector import butter_detector
 
 
 app = Flask(__name__)
@@ -369,6 +370,26 @@ def upload():
                 'adulteration_percentage': new_result['adulteration_percentage'],
             }
             ml_results = {'random_forest': new_result}
+
+        elif food_category == 'butter':
+            butter_result = butter_detector.predict(str(image_path))
+
+            if not butter_result.get('success'):
+                raise ValueError(
+                    butter_result.get(
+                        'error',
+                        'Butter image analysis could not be completed.'
+                    )
+                )
+
+            primary_result = {
+                'model_used': butter_result['model_used'],
+                'prediction': butter_result['prediction'],
+                'confidence': butter_result.get('confidence'),
+                'adulterant_detected': butter_result.get('adulterant_detected'),
+                'is_adulterated': butter_result.get('is_adulterated'),
+            }
+            ml_results = {'butter': butter_result}
 
         else:
             ml_results = detector.predict_all_models(
@@ -798,6 +819,9 @@ def view_result(sample_id):
                 'percentage or prove that a sample is pure. '
                 'Laboratory confirmation is required.'
             )
+        is_butter_saved = (
+            sample['food_category'] == 'butter'
+        )
         return render_template(
             'results.html',
             sample_id=sample_id,
@@ -806,7 +830,7 @@ def view_result(sample_id):
             image_filename=sample['image_filename'],
             image_path=sample['image_path'],
             ml_results={
-                'v2' if is_turmeric_v2_saved else 'pepper' if is_black_pepper_saved else 'random_forest':
+                'v2' if is_turmeric_v2_saved else 'pepper' if is_black_pepper_saved else 'butter' if is_butter_saved else 'random_forest':
                     saved_detection
             },
             primary_result=saved_detection,
@@ -918,6 +942,9 @@ def api_predict():
             from ml.image_detector_v2 import turmeric_detector_v2
 
             result = turmeric_detector_v2.predict(image_path)
+
+        elif food_category == 'butter':
+            result = butter_detector.predict(image_path)
 
         else:
             result = detector.predict(
