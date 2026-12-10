@@ -144,6 +144,16 @@ Commercial dairy butter is a high-value water-in-oil (w/o) emulsion primarily co
 - **Findings:** Rapid headspace volatile profiling separated adulterated milk fat from pure samples.
 - **Limitations:** Requires flash-GC e-nose hardware and focuses on volatile signatures rather than visual images.
 
+### Study 12 — Machine Learning on Melting Video for Margarine Adulteration in Butter
+- **Title:** *Determination of margarine adulteration in butter by machine learning on melting video*
+- **Authors:** Şehirli, E., Doğan, C., Doğan, N. (Karabük University & Yozgat Bozok University)
+- **Year:** 2023
+- **Journal:** *Journal of Food Measurement and Characterization*, Vol. 17, Issue 6, pp. 6099–6108
+- **DOI:** [10.1007/s11694-023-02115-z](https://doi.org/10.1007/s11694-023-02115-z)
+- **Methodology:** Recorded melting-process videos of pure butter and butter blended with multiple concentrations of margarine; extracted ROI video frames (single-frame and first-middle-last [FML] configurations) and evaluated DT, LDA, NB, SVM, KNN, RF, and ANN classifiers.
+- **Findings:** Reported strong discrimination of margarine adulteration ratios from dynamic melting visual dynamics.
+- **Limitations & Data Availability:** Closed-access publication (`is_oa: False` via OpenAlex); raw melting videos and extracted frame datasets are **not** publicly hosted on SpringerLink ESM, GitHub, Zenodo, Figshare, or Mendeley Data. Requires formal data request to the corresponding authors.
+
 ---
 
 ## 3. Regulatory & Rapid Screening References (FSSAI DART)

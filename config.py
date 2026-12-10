@@ -51,6 +51,12 @@ FOOD_CATEGORIES = {
         "name": "Butter",
         "adulterants": ["vanaspati", "margarine", "starch", "artificial_colour", "excess_moisture"],
         "common_adulterant": "vanaspati"
+    },
+    "honey": {
+        "name": "Honey",
+        "adulterants": ["sugar_syrup", "invert_sugar", "high_fructose_corn_syrup"],
+        "common_adulterant": "sugar_syrup",
+        "input_modality": "hyperspectral_csv"
     }
 }
 

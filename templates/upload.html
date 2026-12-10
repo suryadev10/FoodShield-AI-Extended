@@ -107,8 +107,33 @@
                 <div id="butterModelNotice" class="fs-butter-status" role="status" hidden>
                     {{ ui_icon('info', 'fs-inline-svg') }}
                     <div>
-                        <strong>Butter Model Pending Training Data:</strong>
-                        The independent Butter pipeline is integrated, but no genuine labelled Butter training dataset is loaded yet. Place labelled samples in <code>dataset/butter/</code> and run <code>python -m ml.train_butter_model</code> to enable predictions.
+                        <strong>{{ butter_experimental_notice | default('Experimental adulterant recognition — not validated for butter authentication.') }}</strong>
+                        <span id="butterModelNoticeDetail">
+                            No validated Butter model is loaded yet. Supply genuine labelled samples in <code>dataset/butter/</code> before running predictions.
+                        </span>
+                    </div>
+                </div>
+                <div id="honeyModelNotice" class="fs-honey-status" role="status" hidden>
+                    {{ ui_icon('honey', 'fs-inline-svg') }}
+                    <div class="fs-honey-status-body">
+                        <div class="fs-honey-status-head">
+                            <strong>
+                                {% if honey_status and honey_status.trained %}
+                                    Hyperspectral Screening Ready &middot; {{ honey_status.model_name }}
+                                {% else %}
+                                    Honey Hyperspectral Model Unavailable
+                                {% endif %}
+                            </strong>
+                            <a href="{{ url_for('honey_template_csv') }}" class="fs-honey-template-link">
+                                {{ ui_icon('download', 'fs-inline-svg') }}
+                                <span>Download 128-Band CSV Template</span>
+                            </a>
+                        </div>
+                        <p class="fs-honey-status-copy">
+                            Trained on University of Auckland SOC-710 hyperspectral data (128 bands, 399.40&ndash;1063.79 nm, CC BY 4.0).
+                            Cross-product Leave-One-Product-Out validation: <strong>82.0%</strong> balanced accuracy, <strong>0.907</strong> ROC-AUC.
+                            <em>Requires calibrated spectral reflectance CSV &mdash; ordinary RGB photos are rejected.</em> Concentration (%) is omitted due to cross-variety limits; research screening only, not laboratory certification.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -122,8 +147,8 @@
                         <div class="fs-card-title-group">
                             <span class="fs-step-badge">02</span>
                             <div>
-                                <h2 id="upload-section-title">Sample Image <span class="required" aria-hidden="true">*</span></h2>
-                                <p class="fs-card-desc">Provide a well-lit, clear top-down photo of your sample.</p>
+                                <h2 id="upload-section-title"><span id="uploadSectionTitleText">Sample Image</span> <span class="required" aria-hidden="true">*</span></h2>
+                                <p class="fs-card-desc" id="uploadSectionDesc">Provide a well-lit, clear top-down photo of your sample.</p>
                             </div>
                         </div>
                         <span class="fs-status-pill" id="imageStatusPill">Required</span>
@@ -132,14 +157,14 @@
                     <div class="image-upload-area fs-dropzone"
                          id="imageUploadArea"
                          role="region"
-                         aria-label="Food sample image upload dropzone">
+                         aria-label="Food sample upload dropzone">
 
                         <input type="file"
                                id="image"
                                name="image"
                                accept="image/*"
                                class="file-input fs-file-input"
-                               aria-label="Upload food sample image"
+                               aria-label="Upload food sample file"
                                required>
 
                         <!-- Empty Dropzone State -->
@@ -151,13 +176,13 @@
                                     <path d="M9 15l3-3 3 3"/>
                                 </svg>
                             </div>
-                            <h3 class="fs-dropzone-heading">Upload Your Food Sample</h3>
-                            <p class="fs-dropzone-text">Drag and drop your image here</p>
+                            <h3 class="fs-dropzone-heading" id="dropzoneHeading">Upload Your Food Sample</h3>
+                            <p class="fs-dropzone-text" id="dropzoneText">Drag and drop your image here</p>
                             <button type="button" id="browseFilesBtn" class="fs-browse-btn">
                                 Browse Files
                             </button>
-                            <div class="upload-hint fs-upload-specs">
-                                <span>Supported formats: JPG, JPEG, PNG, GIF and BMP</span>
+                            <div class="upload-hint fs-upload-specs" id="uploadSpecsRow">
+                                <span id="uploadSpecsFormats">Supported formats: JPG, JPEG, PNG, GIF and BMP</span>
                                 <span aria-hidden="true">&bull;</span>
                                 <span>Maximum file size: 16 MB</span>
                             </div>
@@ -167,10 +192,17 @@
                         <div class="upload-preview fs-preview-card"
                              id="uploadPreview"
                              style="display: none;">
-                            <div class="fs-preview-frame">
+                            <div class="fs-preview-frame" id="imagePreviewFrame">
                                 <img id="previewImage"
                                      src=""
                                      alt="Food Sample Preview">
+                            </div>
+                            <div class="fs-csv-preview" id="csvPreviewFrame" hidden>
+                                {{ ui_icon('activity', 'fs-csv-icon') }}
+                                <div>
+                                    <strong>128-Band Hyperspectral CSV Ready</strong>
+                                    <span>399.40nm &ndash; 1063.79nm &middot; Reflectance table staged for validation</span>
+                                </div>
                             </div>
 
                             <div class="fs-preview-meta">
@@ -193,6 +225,17 @@
                             </div>
                         </div>
 
+                    </div>
+
+                    <div id="honeySpectralPasteBox" class="fs-spectral-paste" hidden>
+                        <label for="spectral_text" class="fs-spectral-label">
+                            Or Paste 128 Hyperspectral Reflectance Values (399.40nm &rarr; 1063.79nm)
+                        </label>
+                        <textarea id="spectral_text"
+                                  name="spectral_text"
+                                  rows="3"
+                                  class="fs-spectral-textarea"
+                                  placeholder="Optional: paste 128 comma-separated calibrated reflectance measurements (or CSV text with 399.40nm..1063.79nm headers)."></textarea>
                     </div>
                 </section>
 
@@ -297,7 +340,20 @@
 // Food categories provided by Flask
 const foodCategories = {{ food_categories | tojson }};
 const butterModelReady = {{ (butter_model_ready | default(false)) | tojson }};
+const butterExperimentalReady = {{ (butter_experimental_ready | default(false)) | tojson }};
+const honeyModelStatus = {{ (honey_status | default({'trained': false})) | tojson }};
 const butterModelNotice = document.getElementById('butterModelNotice');
+const butterModelNoticeDetail = document.getElementById('butterModelNoticeDetail');
+const honeyModelNotice = document.getElementById('honeyModelNotice');
+const honeySpectralPasteBox = document.getElementById('honeySpectralPasteBox');
+const spectralTextInput = document.getElementById('spectral_text');
+const uploadSectionTitleText = document.getElementById('uploadSectionTitleText');
+const uploadSectionDesc = document.getElementById('uploadSectionDesc');
+const dropzoneHeading = document.getElementById('dropzoneHeading');
+const dropzoneText = document.getElementById('dropzoneText');
+const uploadSpecsFormats = document.getElementById('uploadSpecsFormats');
+const imagePreviewFrame = document.getElementById('imagePreviewFrame');
+const csvPreviewFrame = document.getElementById('csvPreviewFrame');
 
 // Preserved & enhanced elements
 const uploadForm = document.getElementById('uploadForm');
@@ -336,6 +392,19 @@ const step3 = document.getElementById('step-3');
 const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'bmp']);
 const MAX_FILE_SIZE = 16 * 1024 * 1024;
 let isSubmitting = false;
+let lastCategoryKey = '';
+
+function resetSelectedSampleInput() {
+    imageInput.value = '';
+    previewImage.src = '';
+    previewFileName.textContent = '';
+    previewFileSize.textContent = '';
+    preview.style.display = 'none';
+    emptyState.style.display = 'flex';
+    if (imagePreviewFrame) imagePreviewFrame.hidden = false;
+    if (csvPreviewFrame) csvPreviewFrame.hidden = true;
+    uploadArea.classList.remove('valid');
+}
 
 function formatFileSize(bytes) {
     if (bytes < 1024) return bytes + ' B';
@@ -356,16 +425,19 @@ function clearError() {
 function updateWorkflowUI() {
     const selectedKey = categorySelect.value;
     const hasCategory = Boolean(selectedKey && foodCategories[selectedKey]);
-    const hasImage = imageInput.files && imageInput.files.length > 0;
+    const isHoneySelected = selectedKey === 'honey';
+    const hasFile = imageInput.files && imageInput.files.length > 0;
+    const hasSpectralText = Boolean(isHoneySelected && spectralTextInput && spectralTextInput.value.trim().length > 0);
+    const hasSampleInput = hasFile || hasSpectralText;
 
     // Stepper state
     step1.classList.toggle('is-complete', hasCategory);
     step1.classList.toggle('is-active', !hasCategory);
 
-    step2.classList.toggle('is-complete', hasImage);
-    step2.classList.toggle('is-active', hasCategory && !hasImage);
+    step2.classList.toggle('is-complete', hasSampleInput);
+    step2.classList.toggle('is-active', hasCategory && !hasSampleInput);
 
-    step3.classList.toggle('is-active', hasCategory && hasImage);
+    step3.classList.toggle('is-active', hasCategory && hasSampleInput);
 
     // Status pills
     if (hasCategory) {
@@ -376,43 +448,97 @@ function updateWorkflowUI() {
         categoryStatusPill.classList.remove('is-complete');
     }
 
-    if (hasImage) {
-        imageStatusPill.textContent = 'Image Ready';
+    if (hasSampleInput) {
+        imageStatusPill.textContent = isHoneySelected ? 'Spectral Ready' : 'Image Ready';
         imageStatusPill.classList.add('is-complete');
     } else {
         imageStatusPill.textContent = 'Required';
         imageStatusPill.classList.remove('is-complete');
     }
 
-    const isUntrainedButter = selectedKey === 'butter' && !butterModelReady;
+    // Dynamic modality switching (spectral CSV for Honey vs RGB image for others)
+    imageInput.setAttribute('accept', isHoneySelected ? '.csv,text/csv' : 'image/*');
+    imageInput.required = !isHoneySelected;
+    if (uploadSectionTitleText) {
+        uploadSectionTitleText.textContent = isHoneySelected ? 'Hyperspectral Spectral CSV' : 'Sample Image';
+    }
+    if (uploadSectionDesc) {
+        uploadSectionDesc.textContent = isHoneySelected
+            ? 'Provide a calibrated 128-band SOC-710 reflectance CSV (399.40nm-1063.79nm). Ordinary RGB photos are rejected.'
+            : 'Provide a well-lit, clear top-down photo of your sample.';
+    }
+    if (dropzoneHeading) {
+        dropzoneHeading.textContent = isHoneySelected ? 'Upload Honey Hyperspectral CSV' : 'Upload Your Food Sample';
+    }
+    if (dropzoneText) {
+        dropzoneText.textContent = isHoneySelected ? 'Drag and drop your 128-band .csv file here' : 'Drag and drop your image here';
+    }
+    if (uploadSpecsFormats) {
+        uploadSpecsFormats.textContent = isHoneySelected
+            ? 'Supported format: CSV (128 wavelength columns, 399.40nm-1063.79nm)'
+            : 'Supported formats: JPG, JPEG, PNG, GIF and BMP';
+    }
+    if (honeyModelNotice) {
+        honeyModelNotice.hidden = !isHoneySelected;
+    }
+    if (honeySpectralPasteBox) {
+        honeySpectralPasteBox.hidden = !isHoneySelected;
+    }
+
+    const isButterSelected = selectedKey === 'butter';
+    const isUntrainedButter = isButterSelected && !butterModelReady && !butterExperimentalReady;
+    const isExperimentalButter = isButterSelected && !butterModelReady && butterExperimentalReady;
+    const isUntrainedHoney = isHoneySelected && !(honeyModelStatus && honeyModelStatus.trained);
     if (butterModelNotice) {
-        butterModelNotice.hidden = !isUntrainedButter;
+        butterModelNotice.hidden = !(isUntrainedButter || isExperimentalButter);
+        if (butterModelNoticeDetail) {
+            butterModelNoticeDetail.textContent = isExperimentalButter
+                ? ' Experimental adulterant-only mode active: unknown samples return Inconclusive and results bypass health-risk fusion.'
+                : ' No validated Butter model is loaded yet. Supply genuine labelled samples in dataset/butter/ before running predictions.';
+        }
     }
 
     // Analyze button & readiness text
-    const ready = hasCategory && hasImage && !isSubmitting && !isUntrainedButter;
+    const ready = hasCategory && hasSampleInput && !isSubmitting && !isUntrainedButter && !isUntrainedHoney;
     submitBtn.disabled = !ready;
     readinessIndicator.classList.toggle('is-ready', ready);
 
     if (isUntrainedButter) {
         formReadinessText.textContent =
             'Butter model is awaiting genuine labelled training images before predictions can run.';
-    } else if (hasCategory && hasImage) {
+    } else if (isUntrainedHoney) {
+        formReadinessText.textContent =
+            'Honey hyperspectral model is not trained yet.';
+    } else if (isExperimentalButter && hasSampleInput) {
+        formReadinessText.textContent =
+            'Experimental adulterant recognition ready (not validated for butter authentication).';
+    } else if (isHoneySelected && hasSampleInput) {
+        formReadinessText.textContent =
+            'Ready to run 128-band hyperspectral screening for Honey.';
+    } else if (hasCategory && hasSampleInput) {
         formReadinessText.textContent =
             'Ready to analyze ' + foodCategories[selectedKey].name + ' sample.';
-    } else if (!hasCategory && !hasImage) {
+    } else if (!hasCategory && !hasSampleInput) {
         formReadinessText.textContent =
             'Select a food category and upload a sample image to enable analysis.';
     } else if (!hasCategory) {
         formReadinessText.textContent =
             'Select a food category above to continue.';
     } else {
-        formReadinessText.textContent =
-            'Upload a food sample image to enable analysis.';
+        formReadinessText.textContent = isHoneySelected
+            ? 'Upload a 128-band hyperspectral .csv file (or paste spectral values) to enable analysis.'
+            : 'Upload a food sample image to enable analysis.';
     }
 }
 
 function selectCategory(categoryKey) {
+    const wasHoney = lastCategoryKey === 'honey';
+    const nowHoney = categoryKey === 'honey';
+    if (lastCategoryKey && wasHoney !== nowHoney) {
+        resetSelectedSampleInput();
+        if (spectralTextInput && !nowHoney) spectralTextInput.value = '';
+    }
+    lastCategoryKey = categoryKey || '';
     categorySelect.value = categoryKey || '';
 
     categoryCards.forEach(function (card) {
@@ -457,16 +583,43 @@ function handleSelectedFile(file) {
         ? file.name.split('.').pop().toLowerCase()
         : '';
 
+    const isHoneySelected = categorySelect.value === 'honey';
+    if (isHoneySelected) {
+        if (extension !== 'csv') {
+            showError('Honey analysis requires a 128-band hyperspectral CSV file (399.40nm-1063.79nm). Ordinary RGB photographs are not accepted.');
+            resetSelectedSampleInput();
+            updateWorkflowUI();
+            return false;
+        }
+        if (file.size > MAX_FILE_SIZE) {
+            showError('CSV file size must be 16 MB or less.');
+            resetSelectedSampleInput();
+            updateWorkflowUI();
+            return false;
+        }
+        clearError();
+        previewFileName.textContent = file.name;
+        previewFileSize.textContent = formatFileSize(file.size);
+        previewImage.src = '';
+        if (imagePreviewFrame) imagePreviewFrame.hidden = true;
+        if (csvPreviewFrame) csvPreviewFrame.hidden = false;
+        emptyState.style.display = 'none';
+        preview.style.display = 'block';
+        uploadArea.classList.add('valid');
+        updateWorkflowUI();
+        return true;
+    }
+
     if (!file.type.startsWith('image/') || (extension && !ALLOWED_EXTENSIONS.has(extension))) {
         showError('Please upload a valid image file (JPG, JPEG, PNG, GIF, or BMP).');
-        imageInput.value = '';
+        resetSelectedSampleInput();
         updateWorkflowUI();
         return false;
     }
 
     if (file.size > MAX_FILE_SIZE) {
         showError('Image size must be 16 MB or less.');
-        imageInput.value = '';
+        resetSelectedSampleInput();
         updateWorkflowUI();
         return false;
     }
@@ -478,6 +631,8 @@ function handleSelectedFile(file) {
         previewImage.src = event.target.result;
         previewFileName.textContent = file.name;
         previewFileSize.textContent = formatFileSize(file.size);
+        if (imagePreviewFrame) imagePreviewFrame.hidden = false;
+        if (csvPreviewFrame) csvPreviewFrame.hidden = true;
         emptyState.style.display = 'none';
         preview.style.display = 'block';
         uploadArea.classList.add('valid');
@@ -505,19 +660,20 @@ changeImageBtn.addEventListener('click', function (event) {
     imageInput.click();
 });
 
-// Remove uploaded image
+// Remove uploaded image / CSV
 removeBtn.addEventListener('click', function (event) {
     event.stopPropagation();
-    imageInput.value = '';
-    previewImage.src = '';
-    previewFileName.textContent = '';
-    previewFileSize.textContent = '';
-    preview.style.display = 'none';
-    emptyState.style.display = 'flex';
-    uploadArea.classList.remove('valid');
+    resetSelectedSampleInput();
     clearError();
     updateWorkflowUI();
 });
+
+if (spectralTextInput) {
+    spectralTextInput.addEventListener('input', function () {
+        clearError();
+        updateWorkflowUI();
+    });
+}
 
 // Drag and drop responsiveness
 ['dragenter', 'dragover'].forEach(function (eventName) {
@@ -606,8 +762,11 @@ if (initialCategory && foodCategories[initialCategory]) {
 
 // Form submission
 uploadForm.addEventListener('submit', function (event) {
-    const hasCategory = Boolean(categorySelect.value && foodCategories[categorySelect.value]);
+    const selectedCategory = categorySelect.value;
+    const hasCategory = Boolean(selectedCategory && foodCategories[selectedCategory]);
+    const isHoneySelected = selectedCategory === 'honey';
     const hasImage = imageInput.files && imageInput.files.length > 0;
+    const hasSpectralText = Boolean(isHoneySelected && spectralTextInput && spectralTextInput.value.trim().length > 0);
 
     if (!hasCategory) {
         event.preventDefault();
@@ -618,9 +777,11 @@ uploadForm.addEventListener('submit', function (event) {
         return;
     }
 
-    if (!hasImage) {
+    if (!hasImage && !hasSpectralText) {
         event.preventDefault();
-        showError('Please upload a food sample image before starting analysis.');
+        showError(isHoneySelected
+            ? 'Please upload a 128-band hyperspectral CSV file or paste spectral values before starting analysis.'
+            : 'Please upload a food sample image before starting analysis.');
         browseFilesBtn.focus();
         return;
     }
@@ -629,7 +790,7 @@ uploadForm.addEventListener('submit', function (event) {
     isSubmitting = true;
     submitBtn.disabled = true;
     submitBtn.classList.add('is-loading');
-    submitBtnLabel.textContent = 'Analyzing Food Sample...';
+    submitBtnLabel.textContent = isHoneySelected ? 'Analyzing Honey Spectra...' : 'Analyzing Food Sample...';
 });
 </script>
 {% endblock %}

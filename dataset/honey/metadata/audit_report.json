@@ -1,0 +1,245 @@
+{
+  "audited_at": "2026-12-10T15:38:33.694313+00:00",
+  "source_title": "Hyperspectral Imaging adulterated honey dataset",
+  "source_doi": "10.17608/k6.auckland.16441686.v1",
+  "license": "CC BY 4.0",
+  "raw_files": {
+    "csv": {
+      "size_bytes": 13248930,
+      "md5": "87e761a3b08fe24be73a19d6334c3295",
+      "sha256": "27c1ccf0c0e6aeeb144d4a58ee2da85a826bcd112a025cab6985a9774551893f",
+      "expected_figshare_md5": "87e761a3b08fe24be73a19d6334c3295",
+      "md5_matches": true
+    },
+    "pdf": {
+      "size_bytes": 273912,
+      "md5": "871bf8006b245020c9d00e66ae414bf0",
+      "sha256": "67085c776740e96e83ca14ce60e8f3651e2735739b1eed753c4aaec03aef8fe6",
+      "expected_figshare_md5": "871bf8006b245020c9d00e66ae414bf0",
+      "md5_matches": true
+    }
+  },
+  "shape": {
+    "rows": 8675,
+    "columns": 133
+  },
+  "honey_binary_rows": 8525,
+  "pure_sugar_reference_rows": 150,
+  "total_acquisitions": 347,
+  "honey_acquisitions": 341,
+  "total_mixtures": 51,
+  "honey_mixtures": 50,
+  "honey_products_count": 12,
+  "paired_honey_products_count": 7,
+  "paired_honey_products": [
+    "C10|MultiFloral",
+    "C1|Clover",
+    "C7|BorageField",
+    "C7|Kamahi",
+    "C7|Rewarewa",
+    "C8|ManukaBlend",
+    "C9|Manuka"
+  ],
+  "unpaired_adulterated_only_products": [
+    "C10|ManukaUMF15",
+    "C10|ManukaUMF20",
+    "C10|ManukaUMF5",
+    "C4|ManukaUMF10",
+    "C5|ManukaBlend"
+  ],
+  "acquisition_patch_block_sizes": {
+    "25": 347
+  },
+  "missing_values": 0,
+  "non_finite_spectral_values": 0,
+  "exact_row_duplicates": 0,
+  "exact_spectral_duplicates_1e8": 0,
+  "concentration_class_distribution": {
+    "0": 1050,
+    "5": 1950,
+    "10": 1800,
+    "25": 1800,
+    "50": 1925,
+    "100": 150
+  },
+  "anomalies": {
+    "c10_manukaumf20_acq6_5pct_misrecorded_scalar": {
+      "rows_affected": 25,
+      "raw_concentration": 50.0866,
+      "nominal_concentration_class": 5,
+      "cleaned_concentration": 5.251215559,
+      "spectral_l2_to_m20_5pct": 0.024775429470121253,
+      "spectral_l2_to_m20_50pct": 0.8616825223008744
+    },
+    "c7_boragefield_5pct_weighed_higher": {
+      "rows_affected": 150,
+      "nominal_concentration_class": 5,
+      "actual_weighed_concentration": 8.47
+    },
+    "pure_sugar_syrup_rows_present": {
+      "rows_affected": 150,
+      "brand": "Sugar",
+      "class": "Sugar",
+      "concentration_class": 100,
+      "handling": "Excluded from binary Pure Honey vs Adulterated Honey modeling; preserved in clean full table."
+    }
+  },
+  "product_breakdown": [
+    {
+      "Brand": "C1",
+      "Class": "Clover",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 300,
+        "25": 300,
+        "50": 300,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C10",
+      "Class": "ManukaUMF15",
+      "counts": {
+        "0": 0,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C10",
+      "Class": "ManukaUMF20",
+      "counts": {
+        "0": 0,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C10",
+      "Class": "ManukaUMF5",
+      "counts": {
+        "0": 0,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C10",
+      "Class": "MultiFloral",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 0,
+        "25": 0,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C4",
+      "Class": "ManukaUMF10",
+      "counts": {
+        "0": 0,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 125,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C5",
+      "Class": "ManukaBlend",
+      "counts": {
+        "0": 0,
+        "5": 150,
+        "10": 0,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C7",
+      "Class": "BorageField",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C7",
+      "Class": "Kamahi",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C7",
+      "Class": "Rewarewa",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 150,
+        "25": 0,
+        "50": 0,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C8",
+      "Class": "ManukaBlend",
+      "counts": {
+        "0": 150,
+        "5": 150,
+        "10": 150,
+        "25": 150,
+        "50": 150,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "C9",
+      "Class": "Manuka",
+      "counts": {
+        "0": 150,
+        "5": 300,
+        "10": 300,
+        "25": 300,
+        "50": 300,
+        "100": 0
+      }
+    },
+    {
+      "Brand": "Sugar",
+      "Class": "Sugar",
+      "counts": {
+        "0": 0,
+        "5": 0,
+        "10": 0,
+        "25": 0,
+        "50": 0,
+        "100": 150
+      }
+    }
+  ]
+}

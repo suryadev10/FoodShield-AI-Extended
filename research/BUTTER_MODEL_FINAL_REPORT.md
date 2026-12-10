@@ -10,7 +10,7 @@
 A peer-reviewed literature survey was conducted and verified directly via PubMed E-utilities and Crossref APIs (`research/butter_literature_review.md`), covering 11 peer-reviewed publications and FSSAI DART regulatory guidelines:
 
 - **FTIR / ATR-MIR Spectroscopy:** Akram et al. (2023, *Int. J. Food Properties*, DOI `10.1080/10942912.2022.2158860`) for vegetable oil in butter; Nurrulhidayah et al. (2015, *Int. J. Food Properties*, DOI `10.1080/10942912.2012.692224`) for lard in butter; Windarsih et al. (2021, *Int. J. Food Sci.*, DOI `10.1155/2021/8853358`) vibrational spectroscopy review.
-- **Raman & Portable NIR Spectroscopy:** Uysal et al. (2013, *Food Chem.*, PMID `23993631`, DOI `10.1016/j.foodchem.2013.06.061`) for margarine in butter; Lohumi et al. (2018, *Anal. Bioanal. Chem.*, PMID `29934851`, DOI `10.1007/s00216-018-1189-1`) through-packaging SORS; Medeiros et al. (2023, *Food Chem.*, PMID `37285626`, DOI `10.1016/j.foodchem.2023.136461`) portable NIR.
+- **Raman, Melting-Video & Portable NIR:** Uysal et al. (2013, *Food Chem.*, PMID `23993631`, DOI `10.1016/j.foodchem.2013.06.061`) for margarine in butter; Lohumi et al. (2018, *Anal. Bioanal. Chem.*, PMID `29934851`, DOI `10.1007/s00216-018-1189-1`) through-packaging SORS; Şehirli, Doğan & Doğan (2023, *J. Food Meas. Charact.*, DOI `10.1007/s11694-023-02115-z`) ML on butter-margarine melting videos; Medeiros et al. (2023, *Food Chem.*, PMID `37285626`, DOI `10.1016/j.foodchem.2023.136461`) portable NIR.
 - **Forensic, Thermal & Volatile Methods:** Novais et al. (2024, *Food Addit. Contam. A*, PMID `39133515`, DOI `10.1080/19440049.2024.2387191`) NMR + SCIRA; Islam et al. (2022, *J. Food Drug Anal.*, PMID `39666304`, DOI `10.38212/2224-6614.3402`) DSC; Roy et al. (2022, *J. Sci. Food Agric.*, PMID `34997578`, DOI `10.1002/jsfa.11759`) flash-GC e-nose; Mor et al. (2022, *J. Food Sci. Technol.*, PMID `35872712`, DOI `10.1007/s13197-022-05496-z`) lipid constants & colour; Gemechu et al. (2021, *J. Food Prot.*, PMID `33320941`, DOI `10.4315/JFP-20-355`) supply-chain butter adulterants.
 - **Regulatory Screening:** FSSAI DART manual (`https://www.eatrightindia.gov.in/dart/`) covering iodine spot screening for starch, HCl/H₂SO₄ dye checks, and gravimetric/GC-FAME limitations.
 
@@ -20,7 +20,8 @@ A peer-reviewed literature survey was conducted and verified directly via PubMed
 
 Systematically queried across **Zenodo**, **Figshare**, **DataCite**, **Harvard Dataverse**, **Mendeley Data**, **Hugging Face Datasets**, **Kaggle**, **Roboflow Universe**, and **GitHub** (`dataset/butter/DATASET_SOURCES.md`).
 
-Closest non-qualifying candidates inspected:
+Closest non-qualifying or inaccessible candidates inspected:
+- **Şehirli, Doğan & Doğan (2023)** (*Determination of margarine adulteration in butter by machine learning on melting video*, DOI `10.1007/s11694-023-02115-z`) — reports 30,000 melting-video images across 5 margarine adulteration classes, but is closed-access (`is_oa: False` via OpenAlex) with **no downloadable videos, frames, or public GitHub/Zenodo/Figshare/Mendeley dataset**.
 - Figshare `14317993` (*Comparative analysis of butter thermal behavior in combination with bovine tallow*) — 5 summary DSC `.xls` tables and 2 plot images (not sample-level images or FTIR spectra).
 - Mendeley Data `10.17632/rvc6b2cg3c.1` (*Texture Measurement of Butter Available on the Polish Market*) — instrumental texture parameters of commercial retail butter without adulteration labels.
 - Zenodo `19406871` (*Ghee Adulteration based Deep Learning-Based Multimodal Attention Mechanism Code*) — Colab notebook only, referencing private `/content/*.csv` files not included in the record.

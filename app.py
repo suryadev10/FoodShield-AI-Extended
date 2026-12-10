@@ -3,10 +3,13 @@ from flask import (
     redirect, url_for, send_file
 )
 from flask_cors import CORS
+import io
 import os
+import re
 import sqlite3
 import uuid
 from datetime import datetime as DateTime
+from pathlib import Path
 from werkzeug.utils import secure_filename
 
 from config import (
@@ -28,6 +31,16 @@ from ml.pepper_detector import black_pepper_detector
 from ml.milk_detector import predict as milk_predict
 from ml.new_food_detector import chilli_detector, cinnamon_detector
 from ml.butter_detector import butter_detector
+from ml.experimental_butter_detector import experimental_butter_detector
+from ml.experimental_butter_pipeline import EXPERIMENTAL_STATUS_TEXT
+from ml.honey_detector import (
+    honey_detector,
+    RESEARCH_DISCLOSURE as HONEY_RESEARCH_DISCLOSURE,
+)
+from ml.honey_features import (
+    HONEY_WAVELENGTH_COLUMNS,
+    coerce_spectral_input,
+)
 
 
 app = Flask(__name__)
@@ -211,7 +224,11 @@ def upload():
         return render_template(
             'upload.html',
             food_categories=FOOD_CATEGORIES,
-            butter_model_ready=butter_detector.is_trained()
+            butter_model_ready=butter_detector.is_trained(),
+            butter_experimental_ready=experimental_butter_detector.is_trained(),
+            butter_experimental_notice=EXPERIMENTAL_STATUS_TEXT,
+            honey_status=honey_detector.get_status(),
+            honey_wavelengths=HONEY_WAVELENGTH_COLUMNS
         )
 
     conn = None
@@ -226,28 +243,93 @@ def upload():
                 'error': 'Invalid food category'
             }), 400
 
-        if 'image' not in request.files:
-            return jsonify({
-                'error': 'No image file provided'
-            }), 400
+        honey_result = None
+        if food_category == 'honey':
+            image_file = request.files.get('image')
+            spectral_text = (request.form.get('spectral_text') or '').strip()
 
-        image_file = request.files['image']
+            if image_file and image_file.filename:
+                raw_name = image_file.filename
+                ext = raw_name.rsplit('.', 1)[-1].lower() if '.' in raw_name else ''
+                if ext in ALLOWED_EXTENSIONS:
+                    return jsonify({
+                        'error': (
+                            'Honey detection requires calibrated 128-band hyperspectral CSV data '
+                            '(399.40nm-1063.79nm), not an ordinary photograph.'
+                        )
+                    }), 400
+                if ext != 'csv':
+                    return jsonify({
+                        'error': (
+                            "Honey spectral upload requires a '.csv' file with 128 wavelength columns "
+                            '(399.40nm-1063.79nm).'
+                        )
+                    }), 400
 
-        if image_file.filename == '':
-            return jsonify({
-                'error': 'No image selected'
-            }), 400
+                filename = secure_filename(raw_name) or 'honey_spectra.csv'
+                unique_filename = f"{uuid.uuid4().hex}_{filename}"
+                image_path = UPLOAD_FOLDER / unique_filename
+                image_file.save(str(image_path))
+                honey_result = honey_detector.predict_csv(str(image_path))
+            elif spectral_text:
+                import pandas as pd
+                filename = 'honey_pasted_spectra.csv'
+                unique_filename = f"{uuid.uuid4().hex}_{filename}"
+                image_path = UPLOAD_FOLDER / unique_filename
 
-        if not allowed_file(image_file.filename):
-            return jsonify({
-                'error': 'Invalid file type'
-            }), 400
+                if '399.40nm' in spectral_text:
+                    Path(image_path).write_text(spectral_text, encoding='utf-8')
+                    honey_result = honey_detector.predict_csv(str(image_path))
+                else:
+                    lines = [ln.strip() for ln in spectral_text.splitlines() if ln.strip()]
+                    rows = []
+                    for ln in lines:
+                        tokens = [t for t in re.split(r'[\s,;]+', ln) if t]
+                        rows.append([float(t) for t in tokens])
+                    try:
+                        validated = coerce_spectral_input(rows)
+                    except ValueError as ve:
+                        return jsonify({'error': str(ve)}), 400
+                    pd.DataFrame(validated, columns=list(HONEY_WAVELENGTH_COLUMNS)).to_csv(
+                        image_path, index=False
+                    )
+                    honey_result = honey_detector.predict_csv(str(image_path))
+            else:
+                return jsonify({
+                    'error': (
+                        'No hyperspectral CSV file or 128-band spectral vector provided for Honey analysis.'
+                    )
+                }), 400
 
-        filename = secure_filename(image_file.filename)
-        unique_filename = f"{uuid.uuid4().hex}_{filename}"
+            if not honey_result.get('success'):
+                if image_path and image_path.exists():
+                    image_path.unlink(missing_ok=True)
+                return jsonify({
+                    'error': honey_result.get('error', 'Honey spectral validation failed.')
+                }), 400
+        else:
+            if 'image' not in request.files:
+                return jsonify({
+                    'error': 'No image file provided'
+                }), 400
 
-        image_path = UPLOAD_FOLDER / unique_filename
-        image_file.save(str(image_path))
+            image_file = request.files['image']
+
+            if image_file.filename == '':
+                return jsonify({
+                    'error': 'No image selected'
+                }), 400
+
+            if not allowed_file(image_file.filename):
+                return jsonify({
+                    'error': 'Invalid file type'
+                }), 400
+
+            filename = secure_filename(image_file.filename)
+            unique_filename = f"{uuid.uuid4().hex}_{filename}"
+
+            image_path = UPLOAD_FOLDER / unique_filename
+            image_file.save(str(image_path))
 
         # Save sample to database
         conn = get_db()
@@ -275,6 +357,8 @@ def upload():
         # Other food categories continue using the original detector.
         is_turmeric_v2 = food_category == 'turmeric'
 
+        is_butter_experimental = False
+        is_honey_spectral = False
         if is_turmeric_v2:
             from ml.image_detector_v2 import turmeric_detector_v2
 
@@ -373,24 +457,79 @@ def upload():
             ml_results = {'random_forest': new_result}
 
         elif food_category == 'butter':
-            butter_result = butter_detector.predict(str(image_path))
-
-            if not butter_result.get('success'):
+            if butter_detector.is_trained():
+                butter_result = butter_detector.predict(str(image_path))
+                if not butter_result.get('success'):
+                    raise ValueError(
+                        butter_result.get(
+                            'error',
+                            'Butter image analysis could not be completed.'
+                        )
+                    )
+                primary_result = {
+                    'model_used': butter_result['model_used'],
+                    'prediction': butter_result['prediction'],
+                    'confidence': butter_result.get('confidence'),
+                    'adulterant_detected': butter_result.get('adulterant_detected'),
+                    'is_adulterated': butter_result.get('is_adulterated'),
+                }
+                ml_results = {'butter': butter_result}
+            elif experimental_butter_detector.is_trained():
+                butter_result = experimental_butter_detector.predict(str(image_path))
+                if not butter_result.get('success'):
+                    raise ValueError(
+                        butter_result.get(
+                            'error',
+                            'Experimental butter recognition failed.'
+                        )
+                    )
+                is_butter_experimental = True
+                matched = butter_result.get('matched_adulterant_material')
+                primary_result = {
+                    'model_used': butter_result['model_used'],
+                    'prediction': butter_result['prediction'],
+                    'status': butter_result['status'],
+                    'matched_adulterant_material': matched,
+                    'confidence': butter_result.get('confidence'),
+                    'adulterant_detected': None,
+                    'is_adulterated': None,
+                    'is_pure_butter': None,
+                    'experimental': True,
+                    'notice': butter_result.get('notice', EXPERIMENTAL_STATUS_TEXT),
+                    'message': butter_result.get('message', ''),
+                }
+                ml_results = {'butter_experimental': butter_result}
+            else:
+                butter_result = butter_detector.predict(str(image_path))
                 raise ValueError(
                     butter_result.get(
                         'error',
-                        'Butter image analysis could not be completed.'
+                        'Butter detection model has not been trained yet.'
                     )
                 )
 
+        elif food_category == 'honey':
+            is_honey_spectral = True
             primary_result = {
-                'model_used': butter_result['model_used'],
-                'prediction': butter_result['prediction'],
-                'confidence': butter_result.get('confidence'),
-                'adulterant_detected': butter_result.get('adulterant_detected'),
-                'is_adulterated': butter_result.get('is_adulterated'),
+                'model_used': honey_result['model_used'],
+                'prediction': honey_result['prediction'],
+                'status': honey_result['status'],
+                'confidence': honey_result.get('confidence'),
+                'probabilities': honey_result.get('probabilities'),
+                'adulterant_detected': honey_result.get('adulterant_detected'),
+                'is_adulterated': honey_result.get('is_adulterated'),
+                'concentration_estimate': None,
+                'concentration_supported': False,
+                'concentration_note': honey_result.get('concentration_note'),
+                'ood_check': honey_result.get('ood_check'),
+                'spectral_summary': honey_result.get('spectral_summary'),
+                'row_count': honey_result.get('row_count', 1),
+                'status_counts': honey_result.get('status_counts'),
+                'bypass_health_fusion': honey_result.get('bypass_health_fusion', True),
+                'disclosure': honey_result.get('disclosure', HONEY_RESEARCH_DISCLOSURE),
+                'message': honey_result.get('message', ''),
             }
-            ml_results = {'butter': butter_result}
+            ml_results = {'honey_spectral': honey_result}
 
         else:
             ml_results = detector.predict_all_models(
@@ -587,6 +726,83 @@ def upload():
                 'overall_confidence': None,
                 'explanation': milk_message
             }
+
+        elif is_butter_experimental:
+            # Never send experimental adulterant-only predictions into health-risk fusion
+            matched = primary_result.get('matched_adulterant_material')
+            is_inconclusive = primary_result.get('status') == 'inconclusive' or not matched
+            assessment = (
+                'Inconclusive — sample could not be matched to known reference adulterant materials'
+                if is_inconclusive
+                else f"Experimental material similarity: {matched.replace('_', ' ').title()}"
+            )
+            fusion_result = {
+                'consolidated_assessment': assessment,
+                'possible_adulterant': None,
+                'is_adulterated': None,
+                'risk_level': 'unknown',
+                'health_impact': None,
+                'recommended_action': (
+                    'This experimental model only evaluates visual similarity to reference '
+                    'adulterant materials and cannot verify butter purity or adulteration. '
+                    'Accredited laboratory testing is required.'
+                ),
+                'fusion_method': 'experimental_adulterant_recognition_no_fusion',
+                'image_confidence': primary_result.get('confidence'),
+                'chemical_confidence': None,
+                'overall_confidence': None,
+                'experimental_notice': EXPERIMENTAL_STATUS_TEXT,
+                'explanation': primary_result.get('message') or EXPERIMENTAL_STATUS_TEXT,
+            }
+
+        elif is_honey_spectral:
+            honey_status = primary_result.get('status')
+            if honey_status == 'inconclusive':
+                # Never route inconclusive or OOD spectral readings into health-risk fusion
+                fusion_result = {
+                    'consolidated_assessment': (
+                        'Inconclusive — spectral reading outside validated honey domain or confidence margin'
+                    ),
+                    'possible_adulterant': None,
+                    'is_adulterated': None,
+                    'risk_level': 'unknown',
+                    'health_impact': None,
+                    'recommended_action': (
+                        'Check SOC-710 hyperspectral wavelength calibration (399.40nm-1063.79nm) or '
+                        'submit sample to an accredited food-testing laboratory (EA-IRMS, NMR, HPLC).'
+                    ),
+                    'fusion_method': 'honey_hsi_spectral_inconclusive_no_fusion',
+                    'image_confidence': None,
+                    'chemical_confidence': None,
+                    'overall_confidence': None,
+                    'research_disclosure': HONEY_RESEARCH_DISCLOSURE,
+                    'explanation': primary_result.get('message') or HONEY_RESEARCH_DISCLOSURE,
+                }
+            else:
+                is_honey_adul = bool(primary_result.get('is_adulterated'))
+                assessment = (
+                    'Sugar adulteration detected — hyperspectral derivative screening flag'
+                    if is_honey_adul
+                    else 'Pure-like reference — spectral signature matches pure dataset honey controls'
+                )
+                fusion_result = {
+                    'consolidated_assessment': assessment,
+                    'possible_adulterant': 'sugar_syrup' if is_honey_adul else None,
+                    'is_adulterated': is_honey_adul,
+                    'risk_level': 'unknown',
+                    'health_impact': None,
+                    'recommended_action': (
+                        'Research-model screening prediction only, not laboratory certification. '
+                        'Exact % concentration is withheld because cross-variety quantification did not validate reliably. '
+                        'Confirm with EA-IRMS, NMR, or HPLC.'
+                    ),
+                    'fusion_method': 'honey_hsi_spectral_screening',
+                    'image_confidence': primary_result.get('confidence'),
+                    'chemical_confidence': None,
+                    'overall_confidence': None,
+                    'research_disclosure': HONEY_RESEARCH_DISCLOSURE,
+                    'explanation': primary_result.get('message') or HONEY_RESEARCH_DISCLOSURE,
+                }
 
         else:
             fusion_result = fusion.fuse(
@@ -823,6 +1039,46 @@ def view_result(sample_id):
         is_butter_saved = (
             sample['food_category'] == 'butter'
         )
+        is_butter_experimental_saved = (
+            is_butter_saved
+            and 'experimental' in str(saved_detection.get('model_used', '')).lower()
+        )
+        if is_butter_experimental_saved:
+            saved_detection['is_adulterated'] = None
+            saved_detection['adulterant_detected'] = None
+            if saved_detection.get('prediction') == 'inconclusive':
+                saved_detection['confidence'] = None
+            saved_report['is_adulterated'] = None
+            saved_report['possible_adulterant'] = None
+            saved_report['health_impact'] = None
+            saved_report['risk_level'] = 'unknown'
+            saved_report['overall_confidence'] = None
+            saved_report['fusion_method'] = 'experimental_adulterant_recognition_no_fusion'
+            saved_report['experimental_notice'] = EXPERIMENTAL_STATUS_TEXT
+            saved_report['explanation'] = EXPERIMENTAL_STATUS_TEXT
+        is_honey_saved = (
+            sample['food_category'] == 'honey'
+        )
+        if is_honey_saved:
+            is_inc = (
+                str(saved_detection.get('prediction', '')).lower() == 'inconclusive'
+                or 'inconclusive' in str(saved_report.get('fusion_method', '')).lower()
+            )
+            saved_detection['status'] = 'inconclusive' if is_inc else (
+                'adulteration_detected' if saved_detection.get('is_adulterated') else 'pure_like_reference'
+            )
+            saved_detection['concentration_supported'] = False
+            if is_inc:
+                saved_detection['is_adulterated'] = None
+                saved_detection['confidence'] = None
+                saved_report['is_adulterated'] = None
+                saved_report['possible_adulterant'] = None
+            saved_report['health_impact'] = None
+            saved_report['risk_level'] = 'unknown'
+            saved_report['overall_confidence'] = None
+            saved_report['research_disclosure'] = HONEY_RESEARCH_DISCLOSURE
+            if not saved_report.get('explanation'):
+                saved_report['explanation'] = HONEY_RESEARCH_DISCLOSURE
         return render_template(
             'results.html',
             sample_id=sample_id,
@@ -831,7 +1087,7 @@ def view_result(sample_id):
             image_filename=sample['image_filename'],
             image_path=sample['image_path'],
             ml_results={
-                'v2' if is_turmeric_v2_saved else 'pepper' if is_black_pepper_saved else 'butter' if is_butter_saved else 'random_forest':
+                'v2' if is_turmeric_v2_saved else 'pepper' if is_black_pepper_saved else 'butter' if is_butter_saved else 'honey_spectral' if is_honey_saved else 'random_forest':
                     saved_detection
             },
             primary_result=saved_detection,
@@ -927,7 +1183,25 @@ def api_predict():
         data = request.get_json(silent=True) or {}
 
         food_category = data.get('food_category')
-        image_path = data.get('image_path')
+        image_path = data.get('image_path') or data.get('csv_path')
+
+        if food_category == 'honey':
+            spectra_payload = data.get('spectra') if 'spectra' in data else data.get('spectral_values')
+            if spectra_payload is not None:
+                result = honey_detector.predict_spectra(
+                    spectra_payload,
+                    wavelengths=data.get('wavelengths'),
+                    units=data.get('units', 'nm')
+                )
+            elif image_path:
+                result = honey_detector.predict_csv(image_path)
+            else:
+                return jsonify({
+                    'error': 'Honey prediction requires 128-band spectra array/dict or hyperspectral csv_path.'
+                }), 400
+            if not result.get('success'):
+                return jsonify(result), 400
+            return jsonify(result)
 
         if not food_category or not image_path:
             return jsonify({
@@ -945,7 +1219,12 @@ def api_predict():
             result = turmeric_detector_v2.predict(image_path)
 
         elif food_category == 'butter':
-            result = butter_detector.predict(image_path)
+            if butter_detector.is_trained():
+                result = butter_detector.predict(image_path)
+            elif experimental_butter_detector.is_trained():
+                result = experimental_butter_detector.predict(image_path)
+            else:
+                result = butter_detector.predict(image_path)
 
         else:
             result = detector.predict(
@@ -985,6 +1264,74 @@ def api_health_info(adulterant, food_category):
 @app.route('/api/categories')
 def api_categories():
     return jsonify(FOOD_CATEGORIES)
+
+
+@app.route('/api/honey/status')
+def api_honey_status():
+    return jsonify(honey_detector.get_status())
+
+
+@app.route('/api/honey/template-csv')
+def honey_template_csv():
+    template_path = Path(__file__).resolve().parent / 'dataset' / 'honey' / 'metadata' / 'honey_spectral_template.csv'
+    if template_path.exists():
+        return send_file(
+            str(template_path),
+            mimetype='text/csv',
+            as_attachment=True,
+            download_name='honey_spectral_template.csv'
+        )
+    header_line = ','.join(HONEY_WAVELENGTH_COLUMNS) + '\n'
+    return app.response_class(
+        header_line,
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=honey_spectral_template.csv'}
+    )
+
+
+@app.route('/api/honey/predict', methods=['POST'])
+def api_honey_predict():
+    temp_path = None
+    try:
+        if 'file' in request.files or 'csv_file' in request.files:
+            f = request.files.get('file') or request.files.get('csv_file')
+            if not f or not f.filename:
+                return jsonify({'success': False, 'error': 'No hyperspectral CSV file provided.'}), 400
+            raw_name = f.filename
+            ext = raw_name.rsplit('.', 1)[-1].lower() if '.' in raw_name else ''
+            if ext in ALLOWED_EXTENSIONS:
+                return jsonify({
+                    'success': False,
+                    'error': 'Honey detection requires 128-band hyperspectral CSV data, not an RGB image.'
+                }), 400
+            filename = secure_filename(raw_name) or 'honey_spectra.csv'
+            temp_path = UPLOAD_FOLDER / f"{uuid.uuid4().hex}_{filename}"
+            f.save(str(temp_path))
+            res = honey_detector.predict_csv(temp_path)
+            return jsonify(res), (200 if res.get('success') else 400)
+
+        data = request.get_json(silent=True) or {}
+        if 'spectra' in data or 'spectral_values' in data:
+            payload = data.get('spectra') if 'spectra' in data else data.get('spectral_values')
+            res = honey_detector.predict_spectra(
+                payload,
+                wavelengths=data.get('wavelengths'),
+                units=data.get('units', 'nm')
+            )
+            return jsonify(res), (200 if res.get('success') else 400)
+        if 'csv_path' in data:
+            res = honey_detector.predict_csv(data['csv_path'])
+            return jsonify(res), (200 if res.get('success') else 400)
+        return jsonify({
+            'success': False,
+            'error': 'Provide a 128-band CSV file or JSON spectra array/object (399.40nm-1063.79nm).'
+        }), 400
+    except Exception as exc:
+        app.logger.exception('Honey API prediction failed')
+        return jsonify({'success': False, 'error': str(exc)}), 500
+    finally:
+        if temp_path and temp_path.exists():
+            temp_path.unlink(missing_ok=True)
     # =====================================================
 # DOWNLOAD REPORT
 # =====================================================
@@ -1050,7 +1397,7 @@ Risk Level:
 {report['risk_level']}
 
 Overall Confidence:
-{'Not provided by this classifier' if 'no_confidence' in str(report['fusion_method']) else report['overall_confidence']}
+{'Not provided by this classifier' if ('no_confidence' in str(report['fusion_method']) or 'honey_hsi_spectral' in str(report['fusion_method']) or 'experimental' in str(report['fusion_method'])) else report['overall_confidence']}
 
 Fusion Method:
 {report['fusion_method']}
@@ -1066,11 +1413,11 @@ Recommended Action:
 {report['recommended_action'] or 'N/A'}
 
 
-IMAGE ANALYSIS
---------------
+IMAGE / SPECTRAL ANALYSIS
+-------------------------
 
-Image Confidence:
-{'Not provided by this classifier' if 'no_confidence' in str(report['fusion_method']) else report['image_confidence']}
+Model Confidence:
+{'Not provided by this classifier' if ('no_confidence' in str(report['fusion_method']) or 'inconclusive' in str(report['fusion_method'])) else report['image_confidence']}
 
 
 CHEMICAL TEST

@@ -31,8 +31,20 @@
                 <h2>{{ fusion_result.consolidated_assessment or 'Analysis Complete' }}</h2>
             </div>
 
-            <div class="assessment-badge {% if fusion_result.is_adulterated == true %}badge-danger assessment-badge-adulterated{% elif fusion_result.is_adulterated == false %}badge-success assessment-badge-pure{% else %}badge-warning{% endif %}">
-                {% if fusion_result.is_adulterated == true %}
+            <div class="assessment-badge {% if fusion_result.fusion_method in ['experimental_adulterant_recognition_no_fusion', 'honey_hsi_spectral_inconclusive_no_fusion'] %}badge-warning{% elif fusion_result.is_adulterated == true %}badge-danger assessment-badge-adulterated{% elif fusion_result.is_adulterated == false %}badge-success assessment-badge-pure{% else %}badge-warning{% endif %}">
+                {% if fusion_result.fusion_method == 'experimental_adulterant_recognition_no_fusion' %}
+                    {{ ui_icon('info', 'fs-badge-icon') }}
+                    <span>{{ 'Inconclusive' if primary_result and primary_result.status == 'inconclusive' else 'Experimental Recognition' }}</span>
+                {% elif fusion_result.fusion_method == 'honey_hsi_spectral_inconclusive_no_fusion' %}
+                    {{ ui_icon('info', 'fs-badge-icon') }}
+                    <span>Inconclusive</span>
+                {% elif fusion_result.fusion_method == 'honey_hsi_spectral_screening' and fusion_result.is_adulterated == false %}
+                    {{ ui_icon('check', 'fs-badge-icon') }}
+                    <span>Pure-Like Reference</span>
+                {% elif fusion_result.fusion_method == 'honey_hsi_spectral_screening' and fusion_result.is_adulterated == true %}
+                    {{ ui_icon('alert', 'fs-badge-icon') }}
+                    <span>Adulteration Detected</span>
+                {% elif fusion_result.is_adulterated == true %}
                     {{ ui_icon('alert', 'fs-badge-icon') }}
                     <span>Possible Adulteration</span>
                 {% elif fusion_result.is_adulterated == false %}
@@ -44,6 +56,22 @@
                 {% endif %}
             </div>
         </div>
+
+        {% if fusion_result.experimental_notice %}
+        <div class="result-highlight">
+            <span>Experimental Mode Status</span>
+            <strong>{{ fusion_result.experimental_notice }}</strong>
+            <small>Adulterant-only recognition is isolated from health-risk fusion and cannot confirm pure butter or adulterated butter.</small>
+        </div>
+        {% endif %}
+
+        {% if fusion_result.research_disclosure %}
+        <div class="result-highlight">
+            <span>Hyperspectral Research Disclosure &amp; Attribution</span>
+            <strong>{{ fusion_result.research_disclosure }}</strong>
+            <small>Dataset: University of Auckland HSI Adulterated Honey (10.17608/k6.auckland.16441686.v1, CC BY 4.0) &middot; Literature ref: PLOS Digital Health (10.1371/journal.pdig.0000536).</small>
+        </div>
+        {% endif %}
 
         {% if fusion_result.possible_adulterant %}
         <div class="result-highlight">
@@ -64,7 +92,7 @@
 
             {% if fusion_result.image_confidence is defined and fusion_result.image_confidence is not none %}
             <div class="confidence-item">
-                <span>Image Analysis</span>
+                <span>{{ 'Spectral Screening Probability' if 'honey_hsi_spectral' in (fusion_result.fusion_method or '') else 'Image Analysis' }}</span>
                 <strong>{{ "%.1f"|format(fusion_result.image_confidence * 100) }}%</strong>
             </div>
             {% endif %}
@@ -159,6 +187,22 @@
 
                 {% if primary_result.adulteration_percentage is defined %}
                 <p><strong>Estimated Adulteration:</strong> {{ primary_result.adulteration_percentage }}%</p>
+                {% endif %}
+
+                {% if primary_result.matched_adulterant_material %}
+                <p><strong>Reference Material Similarity:</strong> {{ primary_result.matched_adulterant_material.replace('_', ' ') | title }}</p>
+                {% endif %}
+
+                {% if primary_result.concentration_supported is defined and primary_result.concentration_supported == false %}
+                <p><strong>Adulteration Concentration (%):</strong> Omitted (cross-variety % prediction unreliable; ~40% LOPO)</p>
+                {% endif %}
+
+                {% if primary_result.ood_check %}
+                <p><strong>Domain Validity (PCA OOD):</strong> {{ 'In-Distribution' if primary_result.ood_check.in_distribution else 'Out-of-Distribution (Rejected as Inconclusive)' }}</p>
+                {% endif %}
+
+                {% if primary_result.spectral_summary %}
+                <p><strong>Reflectance Profile (400-1064 nm):</strong> VIS mean {{ primary_result.spectral_summary.vis_mean_400_700nm }}, NIR mean {{ primary_result.spectral_summary.nir_mean_700_1064nm }}</p>
                 {% endif %}
 
                 {% if primary_result.adulterant_detected %}

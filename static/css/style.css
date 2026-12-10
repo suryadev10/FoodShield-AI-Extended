@@ -5037,4 +5037,170 @@ body:not(.dark-mode) .results-disclaimer {
     gap: 8px;
 }
 
+.fs-honey-status {
+    margin-top: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    border-left: 4px solid #2583C5;
+    color: #0F2944;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.fs-honey-status[hidden] {
+    display: none;
+}
+
+.fs-honey-status-body {
+    flex: 1;
+}
+
+.fs-honey-status-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.35rem;
+}
+
+.fs-honey-status-copy {
+    margin: 0;
+    color: #334E68;
+}
+
+.fs-honey-template-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #93C5FD;
+    color: #163A5F;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.fs-honey-template-link:hover {
+    background: #E0F2FE;
+    border-color: #2583C5;
+}
+
+.fs-csv-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.85rem;
+    border-radius: 10px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    color: #163A5F;
+    text-align: left;
+}
+
+.fs-csv-preview[hidden] {
+    display: none;
+}
+
+.fs-csv-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: #2583C5;
+}
+
+.fs-csv-preview strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.fs-csv-preview span {
+    font-size: 0.8rem;
+    color: #526075;
+}
+
+.fs-spectral-paste {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.fs-spectral-paste[hidden] {
+    display: none;
+}
+
+.fs-spectral-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334E68;
+}
+
+.fs-spectral-textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #1E293B;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    resize: vertical;
+}
+
+.fs-spectral-textarea:focus {
+    outline: none;
+    border-color: #2583C5;
+    box-shadow: 0 0 0 3px rgba(37, 131, 197, 0.14);
+}
+
+body.dark-mode .fs-honey-status {
+    background: #0F2337;
+    border-color: #1E4976;
+    color: #E0F2FE;
+}
+
+body.dark-mode .fs-honey-status-copy {
+    color: #BAE6FD;
+}
+
+body.dark-mode .fs-honey-template-link {
+    background: #163A5F;
+    border-color: #2583C5;
+    color: #F0F9FF;
+}
+
+body.dark-mode .fs-honey-template-link:hover {
+    background: #1D4E7F;
+}
+
+body.dark-mode .fs-csv-preview {
+    background: #0F2337;
+    border-color: #1E4976;
+    color: #E0F2FE;
+}
+
+body.dark-mode .fs-csv-preview span {
+    color: #93C5FD;
+}
+
+body.dark-mode .fs-spectral-label {
+    color: #CBD5E1;
+}
+
+body.dark-mode .fs-spectral-textarea {
+    background: #0F172A;
+    border-color: #334155;
+    color: #E2E8F0;
+}
+
 

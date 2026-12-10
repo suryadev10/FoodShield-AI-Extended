@@ -20,6 +20,19 @@ dataset/butter/*
 !dataset/butter/DATASET_SOURCES.md
 !dataset/butter/metadata/inspection_report.md
 !dataset/butter/metadata/inspection_report.json
+!dataset/butter/experimental_adulterants/
+dataset/butter/experimental_adulterants/*
+!dataset/butter/experimental_adulterants/.gitkeep
+!dataset/honey/
+dataset/honey/*
+!dataset/honey/README.md
+!dataset/honey/DATASET_SOURCES.md
+!dataset/honey/metadata/
+dataset/honey/metadata/*
+!dataset/honey/metadata/audit_report.json
+!dataset/honey/metadata/audit_report.md
+!dataset/honey/metadata/wavelengths.json
+!dataset/honey/metadata/honey_spectral_template.csv
 
 backup/
 app_backup_*.py

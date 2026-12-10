@@ -1,0 +1,999 @@
+{
+  "trained_at": "2026-12-10T16:26:12.017844+00:00",
+  "dataset_source_doi": "10.17608/k6.auckland.16441686.v1",
+  "license": "CC BY 4.0",
+  "xgboost_available": false,
+  "training_scope": {
+    "selected_dataset": "Paired honey products containing both 0% pure controls and 5-50% adulterated levels",
+    "n_training_observations": 5700,
+    "n_acquisitions": 228,
+    "n_products": 7,
+    "n_brands": 5,
+    "excluded_pure_sugar_syrup_rows": 150,
+    "excluded_unpaired_adulterated_only_rows": 2825
+  },
+  "best_model": "LogisticRegression_SG1",
+  "best_model_selected_params": {
+    "c": 0.1
+  },
+  "cross_product_lopo_comparison": {
+    "Baseline_LogisticRegression_RawSpectra": {
+      "accuracy": 0.7619,
+      "balanced_accuracy": 0.7472,
+      "precision": 0.9251,
+      "recall": 0.7705,
+      "f1_adulterated": 0.8408,
+      "macro_f1": 0.6846,
+      "roc_auc": 0.8514,
+      "false_positive_rate": 0.2762,
+      "false_negative_rate": 0.2295,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            760,
+            290
+          ],
+          [
+            1067,
+            3583
+          ]
+        ],
+        "tn": 760,
+        "fp": 290,
+        "fn": 1067,
+        "tp": 3583
+      }
+    },
+    "LogisticRegression_SG1": {
+      "accuracy": 0.856,
+      "balanced_accuracy": 0.8196,
+      "precision": 0.9422,
+      "recall": 0.8772,
+      "f1_adulterated": 0.9086,
+      "macro_f1": 0.7847,
+      "roc_auc": 0.907,
+      "false_positive_rate": 0.2381,
+      "false_negative_rate": 0.1228,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            800,
+            250
+          ],
+          [
+            571,
+            4079
+          ]
+        ],
+        "tn": 800,
+        "fp": 250,
+        "fn": 571,
+        "tp": 4079
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.7619
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.665
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.8833
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.9724
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 1.0
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.7767,
+          "roc_auc": 0.9278
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.6329,
+          "roc_auc": 0.9148
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.9542,
+          "roc_auc": 0.9985
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.9433,
+          "roc_auc": 0.9923
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.7467,
+          "roc_auc": 0.8825
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.7142,
+          "roc_auc": 0.8089
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.8892,
+          "roc_auc": 0.9769
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'c': 0.1}",
+        "{'c': 1.0}",
+        "{'c': 0.5}",
+        "{'c': 1.0}",
+        "{'c': 1.0}",
+        "{'c': 0.1}",
+        "{'c': 1.0}"
+      ]
+    },
+    "LinearSVM_SG1": {
+      "accuracy": 0.8735,
+      "balanced_accuracy": 0.7717,
+      "precision": 0.9138,
+      "recall": 0.9329,
+      "f1_adulterated": 0.9233,
+      "macro_f1": 0.7817,
+      "roc_auc": 0.9016,
+      "false_positive_rate": 0.3895,
+      "false_negative_rate": 0.0671,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            641,
+            409
+          ],
+          [
+            312,
+            4338
+          ]
+        ],
+        "tn": 641,
+        "fp": 409,
+        "fn": 312,
+        "tp": 4338
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.6105
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.8167
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.9333
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.9886
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 1.0
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.8467,
+          "roc_auc": 0.9365
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.62,
+          "roc_auc": 0.9254
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.8,
+          "roc_auc": 0.9972
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.8892,
+          "roc_auc": 0.9886
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.6417,
+          "roc_auc": 0.8861
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.6992,
+          "roc_auc": 0.8445
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.8946,
+          "roc_auc": 0.9617
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'c': 0.02}",
+        "{'c': 0.5}",
+        "{'c': 0.05}",
+        "{'c': 0.5}",
+        "{'c': 0.02}",
+        "{'c': 0.02}",
+        "{'c': 0.1}"
+      ]
+    },
+    "RBF_SVM_SG1": {
+      "accuracy": 0.7079,
+      "balanced_accuracy": 0.5795,
+      "precision": 0.8475,
+      "recall": 0.7828,
+      "f1_adulterated": 0.8139,
+      "macro_f1": 0.5678,
+      "roc_auc": 0.6513,
+      "false_positive_rate": 0.6238,
+      "false_negative_rate": 0.2172,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            395,
+            655
+          ],
+          [
+            1010,
+            3640
+          ]
+        ],
+        "tn": 395,
+        "fp": 655,
+        "fn": 1010,
+        "tp": 3640
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.3762
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.6117
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.7875
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.7248
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 1.0
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.7517,
+          "roc_auc": 0.7784
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.7605,
+          "roc_auc": 0.9132
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.6012
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.9433
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.53,
+          "roc_auc": 0.937
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.835,
+          "roc_auc": 0.856
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.2604,
+          "roc_auc": 0.2779
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'c': 0.5, 'g': 'scale'}",
+        "{'c': 0.5, 'g': 'scale'}",
+        "{'c': 2.0, 'g': 'scale'}",
+        "{'c': 0.5, 'g': 'scale'}",
+        "{'c': 0.5, 'g': 'scale'}",
+        "{'c': 2.0, 'g': 'scale'}",
+        "{'c': 2.0, 'g': 'scale'}"
+      ]
+    },
+    "RandomForest_SG1": {
+      "accuracy": 0.6779,
+      "balanced_accuracy": 0.5073,
+      "precision": 0.8186,
+      "recall": 0.7774,
+      "f1_adulterated": 0.7975,
+      "macro_f1": 0.5054,
+      "roc_auc": 0.7109,
+      "false_positive_rate": 0.7629,
+      "false_negative_rate": 0.2226,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            249,
+            801
+          ],
+          [
+            1035,
+            3615
+          ]
+        ],
+        "tn": 249,
+        "fp": 801,
+        "fn": 1035,
+        "tp": 3615
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.2371
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.5883
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.79
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.7248
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 1.0
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.75,
+          "roc_auc": 0.888
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.8614
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.8856
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.51,
+          "roc_auc": 0.9799
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.6884
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.6592,
+          "roc_auc": 0.7226
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.2133,
+          "roc_auc": 0.405
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'md': 6}",
+        "{'md': 6}",
+        "{'md': 6}",
+        "{'md': 6}",
+        "{'md': 6}",
+        "{'md': 6}",
+        "{'md': 6}"
+      ]
+    },
+    "HistGradientBoosting_SG1": {
+      "accuracy": 0.6877,
+      "balanced_accuracy": 0.521,
+      "precision": 0.8239,
+      "recall": 0.7849,
+      "f1_adulterated": 0.804,
+      "macro_f1": 0.5184,
+      "roc_auc": 0.6844,
+      "false_positive_rate": 0.7429,
+      "false_negative_rate": 0.2151,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            270,
+            780
+          ],
+          [
+            1000,
+            3650
+          ]
+        ],
+        "tn": 270,
+        "fp": 780,
+        "fn": 1000,
+        "tp": 3650
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.2571
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.64
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.7742
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.7171
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 1.0
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.7817,
+          "roc_auc": 0.8676
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.4971,
+          "roc_auc": 0.7248
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.8994
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.7094
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.5217,
+          "roc_auc": 0.4416
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.7575,
+          "roc_auc": 0.7808
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.2054,
+          "roc_auc": 0.3914
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}",
+        "{'md': 4, 'lr': 0.05}"
+      ]
+    },
+    "ANN_MLP_SG1": {
+      "accuracy": 0.6089,
+      "balanced_accuracy": 0.5244,
+      "precision": 0.8271,
+      "recall": 0.6583,
+      "f1_adulterated": 0.7331,
+      "macro_f1": 0.501,
+      "roc_auc": 0.6317,
+      "false_positive_rate": 0.6095,
+      "false_negative_rate": 0.3417,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            410,
+            640
+          ],
+          [
+            1589,
+            3061
+          ]
+        ],
+        "tn": 410,
+        "fp": 640,
+        "fn": 1589,
+        "tp": 3061
+      },
+      "per_concentration_screening_rate": {
+        "0%": {
+          "n_observations": 1050,
+          "correct_rate": 0.3905
+        },
+        "5%": {
+          "n_observations": 1200,
+          "correct_rate": 0.5692
+        },
+        "10%": {
+          "n_observations": 1200,
+          "correct_rate": 0.6283
+        },
+        "25%": {
+          "n_observations": 1050,
+          "correct_rate": 0.5381
+        },
+        "50%": {
+          "n_observations": 1200,
+          "correct_rate": 0.8825
+        }
+      },
+      "per_product_lopo": {
+        "C10|MultiFloral": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.7517,
+          "roc_auc": 0.8956
+        },
+        "C1|Clover": {
+          "n_observations": 1200,
+          "balanced_accuracy": 0.6381,
+          "roc_auc": 0.9405
+        },
+        "C7|BorageField": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.9877
+        },
+        "C7|Kamahi": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.4992,
+          "roc_auc": 0.8771
+        },
+        "C7|Rewarewa": {
+          "n_observations": 450,
+          "balanced_accuracy": 0.5,
+          "roc_auc": 0.8372
+        },
+        "C8|ManukaBlend": {
+          "n_observations": 750,
+          "balanced_accuracy": 0.4483,
+          "roc_auc": 0.7219
+        },
+        "C9|Manuka": {
+          "n_observations": 1350,
+          "balanced_accuracy": 0.6029,
+          "roc_auc": 0.6771
+        }
+      },
+      "inner_fold_selected_params": [
+        "{'alpha': 5.0, 'hidden': (64,)}",
+        "{'alpha': 5.0, 'hidden': (64,)}",
+        "{'alpha': 15.0, 'hidden': (32, 16)}",
+        "{'alpha': 5.0, 'hidden': (64,)}",
+        "{'alpha': 15.0, 'hidden': (32, 16)}",
+        "{'alpha': 5.0, 'hidden': (64,)}",
+        "{'alpha': 15.0, 'hidden': (32, 16)}"
+      ]
+    }
+  },
+  "cross_product_best_confident_subset": {
+    "uncertainty_band": [
+      0.4,
+      0.6
+    ],
+    "coverage_rate": 0.946,
+    "metrics_when_not_inconclusive": {
+      "accuracy": 0.8778,
+      "balanced_accuracy": 0.8448,
+      "precision": 0.9528,
+      "recall": 0.8959,
+      "f1_adulterated": 0.9235,
+      "macro_f1": 0.8102,
+      "roc_auc": 0.9157,
+      "false_positive_rate": 0.2063,
+      "false_negative_rate": 0.1041,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            758,
+            197
+          ],
+          [
+            462,
+            3975
+          ]
+        ],
+        "tn": 758,
+        "fp": 197,
+        "fn": 462,
+        "tp": 3975
+      }
+    }
+  },
+  "cross_brand_lobo_best_model": {
+    "accuracy": 0.8318,
+    "balanced_accuracy": 0.8139,
+    "precision": 0.9457,
+    "recall": 0.8422,
+    "f1_adulterated": 0.8909,
+    "macro_f1": 0.7617,
+    "roc_auc": 0.8897,
+    "false_positive_rate": 0.2143,
+    "false_negative_rate": 0.1578,
+    "confusion_matrix": {
+      "labels": [
+        0,
+        1
+      ],
+      "matrix": [
+        [
+          825,
+          225
+        ],
+        [
+          734,
+          3916
+        ]
+      ],
+      "tn": 825,
+      "fp": 225,
+      "fn": 734,
+      "tp": 3916
+    }
+  },
+  "acquisition_holdout_acq6_paired": {
+    "LogisticRegression_SG1": {
+      "accuracy": 0.9042,
+      "balanced_accuracy": 0.7842,
+      "precision": 0.914,
+      "recall": 0.9742,
+      "f1_adulterated": 0.9432,
+      "macro_f1": 0.8194,
+      "roc_auc": 0.9628,
+      "false_positive_rate": 0.4057,
+      "false_negative_rate": 0.0258,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            104,
+            71
+          ],
+          [
+            20,
+            755
+          ]
+        ],
+        "tn": 104,
+        "fp": 71,
+        "fn": 20,
+        "tp": 755
+      }
+    },
+    "LinearSVM_SG1": {
+      "accuracy": 0.8505,
+      "balanced_accuracy": 0.5987,
+      "precision": 0.8467,
+      "recall": 0.9974,
+      "f1_adulterated": 0.9159,
+      "macro_f1": 0.623,
+      "roc_auc": 0.9614,
+      "false_positive_rate": 0.8,
+      "false_negative_rate": 0.0026,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            35,
+            140
+          ],
+          [
+            2,
+            773
+          ]
+        ],
+        "tn": 35,
+        "fp": 140,
+        "fn": 2,
+        "tp": 773
+      }
+    },
+    "RBF_SVM_SG1": {
+      "accuracy": 0.9084,
+      "balanced_accuracy": 0.7514,
+      "precision": 0.8991,
+      "recall": 1.0,
+      "f1_adulterated": 0.9469,
+      "macro_f1": 0.808,
+      "roc_auc": 0.9793,
+      "false_positive_rate": 0.4971,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            88,
+            87
+          ],
+          [
+            0,
+            775
+          ]
+        ],
+        "tn": 88,
+        "fp": 87,
+        "fn": 0,
+        "tp": 775
+      }
+    },
+    "RandomForest_SG1": {
+      "accuracy": 0.9337,
+      "balanced_accuracy": 0.82,
+      "precision": 0.9248,
+      "recall": 1.0,
+      "f1_adulterated": 0.9609,
+      "macro_f1": 0.8707,
+      "roc_auc": 0.9899,
+      "false_positive_rate": 0.36,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            112,
+            63
+          ],
+          [
+            0,
+            775
+          ]
+        ],
+        "tn": 112,
+        "fp": 63,
+        "fn": 0,
+        "tp": 775
+      }
+    },
+    "HistGradientBoosting_SG1": {
+      "accuracy": 0.94,
+      "balanced_accuracy": 0.8371,
+      "precision": 0.9315,
+      "recall": 1.0,
+      "f1_adulterated": 0.9645,
+      "macro_f1": 0.885,
+      "roc_auc": 0.9741,
+      "false_positive_rate": 0.3257,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            118,
+            57
+          ],
+          [
+            0,
+            775
+          ]
+        ],
+        "tn": 118,
+        "fp": 57,
+        "fn": 0,
+        "tp": 775
+      }
+    },
+    "ANN_MLP_SG1": {
+      "accuracy": 0.8716,
+      "balanced_accuracy": 0.6536,
+      "precision": 0.8648,
+      "recall": 0.9987,
+      "f1_adulterated": 0.9269,
+      "macro_f1": 0.6983,
+      "roc_auc": 0.987,
+      "false_positive_rate": 0.6914,
+      "false_negative_rate": 0.0013,
+      "confusion_matrix": {
+        "labels": [
+          0,
+          1
+        ],
+        "matrix": [
+          [
+            54,
+            121
+          ],
+          [
+            1,
+            774
+          ]
+        ],
+        "tn": 54,
+        "fp": 121,
+        "fn": 1,
+        "tp": 774
+      }
+    }
+  },
+  "acquisition_holdout_acq6_all_honey": {
+    "accuracy": 0.9321,
+    "balanced_accuracy": 0.8363,
+    "precision": 0.9586,
+    "recall": 0.9641,
+    "f1_adulterated": 0.9613,
+    "macro_f1": 0.8422,
+    "roc_auc": 0.9544,
+    "false_positive_rate": 0.2914,
+    "false_negative_rate": 0.0359,
+    "confusion_matrix": {
+      "labels": [
+        0,
+        1
+      ],
+      "matrix": [
+        [
+          124,
+          51
+        ],
+        [
+          44,
+          1181
+        ]
+      ],
+      "tn": 124,
+      "fp": 51,
+      "fn": 44,
+      "tp": 1181
+    }
+  },
+  "concentration_viability": {
+    "concentration_supported_in_inference": false,
+    "acquisition_holdout_5class_accuracy": 0.7495,
+    "acquisition_holdout_5class_balanced_accuracy": 0.7424,
+    "lopo_unseen_product_5class_accuracy": 0.3993,
+    "lopo_unseen_product_5class_balanced_accuracy": 0.4041,
+    "lopo_confusion_matrix_labels": [
+      0,
+      5,
+      10,
+      25,
+      50
+    ],
+    "lopo_confusion_matrix": [
+      [
+        728,
+        79,
+        79,
+        161,
+        3
+      ],
+      [
+        366,
+        373,
+        138,
+        203,
+        120
+      ],
+      [
+        263,
+        256,
+        134,
+        437,
+        110
+      ],
+      [
+        157,
+        105,
+        158,
+        311,
+        319
+      ],
+      [
+        0,
+        0,
+        91,
+        379,
+        730
+      ]
+    ],
+    "conclusion": "5-class concentration classification drops from high acquisition-level accuracy (~76-94%) to ~40% on completely unseen honey botanical products under Leave-One-Product-Out validation; therefore numerical % adulteration estimation is withheld from inference outputs."
+  },
+  "ood_gate_summary": {
+    "method": "StandardScaler + PCA reconstruction MSE",
+    "n_components": 16,
+    "threshold": 0.429891,
+    "lopo_oof_error_stats": {
+      "median": 0.008715,
+      "p95": 0.089357,
+      "p99": 0.296477,
+      "p995": 0.364266,
+      "max": 2.325987
+    },
+    "pure_100pct_sugar_syrup_rejected_rate": 1.0
+  }
+}
