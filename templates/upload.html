@@ -1,230 +1,591 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Upload & Detect - FoodShield AI{% endblock %}
 
 {% block content %}
+<section class="fs-upload-page" aria-labelledby="upload-page-title">
+    <div class="fs-upload-container">
 
-<div class="upload-section">
-    <div class="upload-container">
+        <!-- Hero Heading & Step Indicator -->
+        <header class="fs-upload-header">
+            <div class="fs-eyebrow">
+                <span class="fs-eyebrow-dot" aria-hidden="true"></span>
+                <span>Multi-Modal Food Safety Laboratory</span>
+            </div>
+            <h1 id="upload-page-title">AI-Powered Food Safety Analysis</h1>
+            <p class="fs-subtitle">
+                Upload your food sample and let our intelligent detection system identify potential adulteration.
+            </p>
 
-        <div class="upload-header">
-            <h1>Food Sample Analysis</h1>
-            <p>Upload an image and optionally enter chemical test results</p>
-        </div>
+            <ol class="fs-stepper" aria-label="Analysis workflow steps">
+                <li class="fs-step is-active" id="step-1">
+                    <span class="fs-step-num">01</span>
+                    <span class="fs-step-label">Select food category</span>
+                </li>
+                <li class="fs-step-divider" aria-hidden="true"></li>
+                <li class="fs-step" id="step-2">
+                    <span class="fs-step-num">02</span>
+                    <span class="fs-step-label">Upload sample</span>
+                </li>
+                <li class="fs-step-divider" aria-hidden="true"></li>
+                <li class="fs-step" id="step-3">
+                    <span class="fs-step-num">03</span>
+                    <span class="fs-step-label">Analyze results</span>
+                </li>
+            </ol>
+        </header>
 
-        <div class="upload-form-container">
+        <!-- Main Analysis Form -->
+        <form id="uploadForm"
+              class="fs-upload-form"
+              method="POST"
+              action="{{ url_for('upload') }}"
+              enctype="multipart/form-data"
+              novalidate>
 
-            <form id="uploadForm"
-                  method="POST"
-                  action="{{ url_for('upload') }}"
-                  enctype="multipart/form-data">
+            <!-- Inline Validation Alert -->
+            <div id="uploadError" class="fs-alert-banner" role="alert" hidden>
+                <svg class="fs-alert-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M10 6.25V10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    <circle cx="10" cy="13.5" r="0.9" fill="currentColor"/>
+                </svg>
+                <span id="uploadErrorText"></span>
+            </div>
 
-                <!-- Food Category -->
-                <div class="form-group">
-                    <label for="food_category">
-                        Select Food Category <span class="required">*</span>
-                    </label>
-
-                    <select id="food_category"
-                            name="food_category"
-                            class="form-select"
-                            required>
-
-                        <option value="">-- Choose Category --</option>
-
-                        {% for key, category in food_categories.items() %}
-                        <option value="{{ key }}">
-                            {{ category.name }}
-                        </option>
-                        {% endfor %}
-
-                    </select>
+            <!-- Step 1: Food Category Selection -->
+            <section class="fs-card fs-category-panel" aria-labelledby="category-section-title">
+                <div class="fs-card-header">
+                    <div class="fs-card-title-group">
+                        <span class="fs-step-badge">01</span>
+                        <div>
+                            <h2 id="category-section-title">Select Food Category <span class="required" aria-hidden="true">*</span></h2>
+                            <p class="fs-card-desc">Choose the food matrix to load its calibrated AI vision model and chemical assays.</p>
+                        </div>
+                    </div>
+                    <span class="fs-status-pill" id="categoryStatusPill">Required</span>
                 </div>
 
-                <!-- Image Upload -->
-                <div class="form-group">
+                <!-- Preserved select input synced with category cards -->
+                <select id="food_category"
+                        name="food_category"
+                        class="fs-sr-select"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        required>
+                    <option value="">-- Choose Category --</option>
+                    {% for key, category in food_categories.items() %}
+                    <option value="{{ key }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
 
-                    <label for="image">
-                        Upload Food Sample Image <span class="required">*</span>
-                    </label>
+                <div class="fs-category-grid" role="radiogroup" aria-labelledby="category-section-title">
+                    {% for key, category in food_categories.items() %}
+                    <button type="button"
+                            class="fs-category-card"
+                            data-category="{{ key }}"
+                            role="radio"
+                            aria-checked="false">
+                        <span class="fs-category-check" aria-hidden="true">
+                            <svg viewBox="0 0 16 16" fill="none">
+                                <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
 
-                    <div class="image-upload-area" id="imageUploadArea">
+                        <span class="fs-category-icon" aria-hidden="true">
+                            {% if key == 'milk' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h8l1.2 4.5a2 2 0 0 1 .05.95L16.5 20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20L6.75 8.45a2 2 0 0 1 .05-.95L8 3z"/>
+                                <path d="M7 12.5c1.8-1 3.4 1 5.2 0s3.2-1 4.8 0"/>
+                                <path d="M9 3V2h6v1"/>
+                            </svg>
+                            {% elif key == 'turmeric' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 18c2.2-6.5 7.2-11 14-12-1 6.8-5.5 11.8-12 14"/>
+                                <path d="M4 18l7.5-7.5"/>
+                                <circle cx="17.5" cy="17.5" r="2.2"/>
+                                <circle cx="13.5" cy="19.5" r="1.2"/>
+                            </svg>
+                            {% elif key == 'black_pepper' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="9" r="3.5"/>
+                                <circle cx="16.5" cy="10.5" r="2.8"/>
+                                <circle cx="11.5" cy="16.5" r="3.2"/>
+                                <path d="M8 7.8l1.2 1.2M15.8 9.5l.8.8M10.8 15.5l1 1"/>
+                            </svg>
+                            {% elif key == 'red_chilli' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.5 4.5c0 2-1 3-2.5 3.5"/>
+                                <path d="M16 7.5c2.5 2.5 2 7.5-1.5 11-2.5 2.5-6.5 3-9.5 1.5 2.5-.5 4.5-2 5.5-4.5 1.2-3 2.5-6.5 5.5-8z"/>
+                            </svg>
+                            {% elif key == 'cinnamon' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="6" width="16" height="5" rx="2.5" transform="rotate(-15 12 8.5)"/>
+                                <rect x="4" y="13" width="16" height="5" rx="2.5" transform="rotate(10 12 15.5)"/>
+                                <circle cx="7.5" cy="10" r="0.9" fill="currentColor" stroke="none"/>
+                                <circle cx="16.5" cy="16" r="0.9" fill="currentColor" stroke="none"/>
+                            </svg>
+                            {% else %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 3h6M10 3v5.2l-4.8 8.3A2 2 0 0 0 6.9 19.5h10.2a2 2 0 0 0 1.7-3L14 8.2V3"/>
+                                <path d="M7.5 15h9"/>
+                            </svg>
+                            {% endif %}
+                        </span>
+
+                        <span class="fs-category-name">{{ category.name }}</span>
+                        <span class="fs-category-meta">
+                            {{ category.adulterants | length }} screening target{{ 's' if (category.adulterants | length) != 1 else '' }}
+                        </span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Workspace Grid: Image Upload + Chemical Test Info -->
+            <div class="fs-workspace-grid">
+
+                <!-- Step 2: Drag & Drop Image Upload -->
+                <section class="fs-card fs-upload-panel" aria-labelledby="upload-section-title">
+                    <div class="fs-card-header">
+                        <div class="fs-card-title-group">
+                            <span class="fs-step-badge">02</span>
+                            <div>
+                                <h2 id="upload-section-title">Sample Image <span class="required" aria-hidden="true">*</span></h2>
+                                <p class="fs-card-desc">Provide a well-lit, clear top-down photo of your sample.</p>
+                            </div>
+                        </div>
+                        <span class="fs-status-pill" id="imageStatusPill">Required</span>
+                    </div>
+
+                    <div class="image-upload-area fs-dropzone"
+                         id="imageUploadArea"
+                         role="region"
+                         aria-label="Food sample image upload dropzone">
 
                         <input type="file"
                                id="image"
                                name="image"
                                accept="image/*"
-                               class="file-input"
+                               class="file-input fs-file-input"
+                               aria-label="Upload food sample image"
                                required>
 
-                        <div class="upload-preview"
-                             id="uploadPreview"
-                             style="display: none;">
-
-                            <img id="previewImage"
-                                 src=""
-                                 alt="Food Sample Preview">
-
-                            <button type="button"
-                                    id="removeImage"
-                                    class="btn btn-danger btn-small">
-                                Remove
+                        <!-- Empty Dropzone State -->
+                        <div class="fs-dropzone-empty" id="uploadEmptyState">
+                            <div class="fs-cloud-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 9.6-1A3.8 3.8 0 0 1 18 15.5"/>
+                                    <path d="M12 12v9"/>
+                                    <path d="M9 15l3-3 3 3"/>
+                                </svg>
+                            </div>
+                            <h3 class="fs-dropzone-heading">Upload Your Food Sample</h3>
+                            <p class="fs-dropzone-text">Drag and drop your image here</p>
+                            <button type="button" id="browseFilesBtn" class="fs-browse-btn">
+                                Browse Files
                             </button>
-
+                            <div class="upload-hint fs-upload-specs">
+                                <span>Supported formats: JPG, JPEG, PNG, GIF and BMP</span>
+                                <span aria-hidden="true">&bull;</span>
+                                <span>Maximum file size: 16 MB</span>
+                            </div>
                         </div>
 
-                        <div class="upload-hint">
-                            JPG, PNG, GIF, BMP (max 16MB)
+                        <!-- Preview State -->
+                        <div class="upload-preview fs-preview-card"
+                             id="uploadPreview"
+                             style="display: none;">
+                            <div class="fs-preview-frame">
+                                <img id="previewImage"
+                                     src=""
+                                     alt="Food Sample Preview">
+                            </div>
+
+                            <div class="fs-preview-meta">
+                                <div class="fs-file-details">
+                                    <span class="fs-file-name" id="previewFileName">sample.jpg</span>
+                                    <span class="fs-file-size" id="previewFileSize">0 KB</span>
+                                </div>
+                                <div class="fs-preview-actions">
+                                    <button type="button"
+                                            id="changeImageBtn"
+                                            class="fs-secondary-btn">
+                                        Change
+                                    </button>
+                                    <button type="button"
+                                            id="removeImage"
+                                            class="fs-danger-btn">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
+                </section>
+
+                <!-- Step 3 / Optional: Chemical Test Information -->
+                <section class="fs-card fs-chemical-panel" aria-labelledby="chemical-section-title">
+                    <div class="fs-card-header">
+                        <div class="fs-card-title-group">
+                            <span class="fs-step-badge fs-step-badge-muted">
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <path d="M7.5 3h5M8.5 3v4.5L5 14a2 2 0 0 0 1.7 3h6.6a2 2 0 0 0 1.7-3l-3.5-6.5V3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 id="chemical-section-title">Chemical Test Information</h2>
+                                <p class="fs-card-desc">Add reagent or rapid strip test results for multi-modal fusion.</p>
+                            </div>
+                        </div>
+                        <span class="fs-optional-pill">Optional</span>
+                    </div>
+
+                    <div class="fs-chemical-fields">
+                        <div class="form-group fs-field">
+                            <label for="chemical_test_type">
+                                Chemical Test Type
+                                <span class="fs-label-optional">(Optional)</span>
+                            </label>
+                            <select id="chemical_test_type"
+                                    name="chemical_test_type"
+                                    class="form-select fs-select">
+                                <option value="">-- No Chemical Test --</option>
+                            </select>
+                            <p class="fs-field-help" id="chemicalHelperText">
+                                Select a food category to view category-specific chemical tests.
+                            </p>
+                        </div>
+
+                        <div class="form-group fs-field">
+                            <label for="chemical_result">
+                                Chemical Test Result
+                            </label>
+                            <select id="chemical_result"
+                                    name="chemical_result"
+                                    class="form-select fs-select">
+                                <option value="">-- Select Result --</option>
+                                <option value="positive">Positive (Adulterant Detected)</option>
+                                <option value="negative">Negative (No Adulterant)</option>
+                            </select>
+                            <p class="fs-field-help">
+                                Leave blank if only running AI image screening.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="fs-lab-note">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <circle cx="10" cy="10" r="8"/>
+                            <path d="M10 9v5M10 6.5h.01" stroke-linecap="round"/>
+                        </svg>
+                        <span>When both image and chemical data are supplied, FoodShield AI fuses both signals to compute a consolidated risk assessment.</span>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Submit Action Bar -->
+            <div class="fs-submit-bar">
+                <div class="fs-readiness-row">
+                    <span class="fs-readiness-indicator" id="readinessIndicator" aria-hidden="true"></span>
+                    <span class="fs-readiness-text" id="formReadinessText">
+                        Select a food category and upload a sample image to enable analysis.
+                    </span>
                 </div>
 
-                <!-- Chemical Test Type -->
-                <div class="form-group">
+                <button type="submit"
+                        class="fs-analyze-btn"
+                        id="submitBtn"
+                        data-custom-loading="true"
+                        disabled>
+                    <span class="fs-btn-icon" aria-hidden="true">
+                        <svg class="fs-icon-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z"/>
+                            <path d="M9.5 12.2l1.8 1.8 3.5-3.8"/>
+                        </svg>
+                        <svg class="fs-icon-spinner" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.4" stroke-opacity="0.25"/>
+                            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="fs-btn-label" id="submitBtnLabel">Analyze Food Sample</span>
+                </button>
+            </div>
 
-                    <label for="chemical_test_type">
-                        Chemical Test Type (Optional)
-                    </label>
+        </form>
 
-                    <select id="chemical_test_type"
-                            name="chemical_test_type"
-                            class="form-select">
-
-                        <option value="">-- No Chemical Test --</option>
-
-                    </select>
-
-                </div>
-
-                <!-- Chemical Test Result -->
-                <div class="form-group">
-
-                    <label for="chemical_result">
-                        Chemical Test Result
-                    </label>
-
-                    <select id="chemical_result"
-                            name="chemical_result"
-                            class="form-select">
-
-                        <option value="">-- Select Result --</option>
-                        <option value="positive">
-                            Positive (Adulterant Detected)
-                        </option>
-                        <option value="negative">
-                            Negative (No Adulterant)
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Submit -->
-                <div class="form-actions">
-
-                    <button type="submit"
-                            class="btn btn-primary btn-large"
-                            id="submitBtn">
-
-                        Analyze Sample
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
     </div>
-</div>
-
+</section>
 {% endblock %}
 
 
 {% block scripts %}
-
 <script>
-
 // Food categories provided by Flask
 const foodCategories = {{ food_categories | tojson }};
 
-
-// Elements
+// Preserved & enhanced elements
 const uploadForm = document.getElementById('uploadForm');
 const submitBtn = document.getElementById('submitBtn');
+const submitBtnLabel = document.getElementById('submitBtnLabel');
 
 const imageInput = document.getElementById('image');
 const preview = document.getElementById('uploadPreview');
 const previewImage = document.getElementById('previewImage');
+const emptyState = document.getElementById('uploadEmptyState');
+const previewFileName = document.getElementById('previewFileName');
+const previewFileSize = document.getElementById('previewFileSize');
 
+const browseFilesBtn = document.getElementById('browseFilesBtn');
+const changeImageBtn = document.getElementById('changeImageBtn');
 const removeBtn = document.getElementById('removeImage');
 const uploadArea = document.getElementById('imageUploadArea');
 
 const categorySelect = document.getElementById('food_category');
+const categoryCards = Array.from(document.querySelectorAll('.fs-category-card'));
 const chemicalSelect = document.getElementById('chemical_test_type');
+const chemicalResultSelect = document.getElementById('chemical_result');
+const chemicalHelperText = document.getElementById('chemicalHelperText');
 
+const categoryStatusPill = document.getElementById('categoryStatusPill');
+const imageStatusPill = document.getElementById('imageStatusPill');
+const readinessIndicator = document.getElementById('readinessIndicator');
+const formReadinessText = document.getElementById('formReadinessText');
+const uploadError = document.getElementById('uploadError');
+const uploadErrorText = document.getElementById('uploadErrorText');
 
-// Image preview
-imageInput.addEventListener('change', function () {
+const step1 = document.getElementById('step-1');
+const step2 = document.getElementById('step-2');
+const step3 = document.getElementById('step-3');
 
-    const file = this.files[0];
+const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'bmp']);
+const MAX_FILE_SIZE = 16 * 1024 * 1024;
+let isSubmitting = false;
 
+function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function showError(message) {
+    uploadErrorText.textContent = message;
+    uploadError.hidden = false;
+}
+
+function clearError() {
+    uploadError.hidden = true;
+    uploadErrorText.textContent = '';
+}
+
+function updateWorkflowUI() {
+    const selectedKey = categorySelect.value;
+    const hasCategory = Boolean(selectedKey && foodCategories[selectedKey]);
+    const hasImage = imageInput.files && imageInput.files.length > 0;
+
+    // Stepper state
+    step1.classList.toggle('is-complete', hasCategory);
+    step1.classList.toggle('is-active', !hasCategory);
+
+    step2.classList.toggle('is-complete', hasImage);
+    step2.classList.toggle('is-active', hasCategory && !hasImage);
+
+    step3.classList.toggle('is-active', hasCategory && hasImage);
+
+    // Status pills
+    if (hasCategory) {
+        categoryStatusPill.textContent = foodCategories[selectedKey].name;
+        categoryStatusPill.classList.add('is-complete');
+    } else {
+        categoryStatusPill.textContent = 'Required';
+        categoryStatusPill.classList.remove('is-complete');
+    }
+
+    if (hasImage) {
+        imageStatusPill.textContent = 'Image Ready';
+        imageStatusPill.classList.add('is-complete');
+    } else {
+        imageStatusPill.textContent = 'Required';
+        imageStatusPill.classList.remove('is-complete');
+    }
+
+    // Analyze button & readiness text
+    const ready = hasCategory && hasImage && !isSubmitting;
+    submitBtn.disabled = !ready;
+    readinessIndicator.classList.toggle('is-ready', hasCategory && hasImage);
+
+    if (hasCategory && hasImage) {
+        formReadinessText.textContent =
+            'Ready to analyze ' + foodCategories[selectedKey].name + ' sample.';
+    } else if (!hasCategory && !hasImage) {
+        formReadinessText.textContent =
+            'Select a food category and upload a sample image to enable analysis.';
+    } else if (!hasCategory) {
+        formReadinessText.textContent =
+            'Select a food category above to continue.';
+    } else {
+        formReadinessText.textContent =
+            'Upload a food sample image to enable analysis.';
+    }
+}
+
+function selectCategory(categoryKey) {
+    categorySelect.value = categoryKey || '';
+
+    categoryCards.forEach(function (card) {
+        const isSelected = card.dataset.category === categoryKey;
+        card.classList.toggle('is-selected', isSelected);
+        card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+    });
+
+    clearError();
+    updateChemicalTests();
+    updateWorkflowUI();
+}
+
+// Category tile click + arrow-key navigation
+categoryCards.forEach(function (card, index) {
+    card.addEventListener('click', function () {
+        selectCategory(this.dataset.category);
+    });
+
+    card.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            const next = categoryCards[(index + 1) % categoryCards.length];
+            next.focus();
+            selectCategory(next.dataset.category);
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const prev = categoryCards[(index - 1 + categoryCards.length) % categoryCards.length];
+            prev.focus();
+            selectCategory(prev.dataset.category);
+        }
+    });
+});
+
+// Validate and preview selected/dropped file
+function handleSelectedFile(file) {
     if (!file) {
-        return;
+        return false;
     }
 
-    if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file.');
-        this.value = '';
-        return;
+    const extension = file.name.includes('.')
+        ? file.name.split('.').pop().toLowerCase()
+        : '';
+
+    if (!file.type.startsWith('image/') || (extension && !ALLOWED_EXTENSIONS.has(extension))) {
+        showError('Please upload a valid image file (JPG, JPEG, PNG, GIF, or BMP).');
+        imageInput.value = '';
+        updateWorkflowUI();
+        return false;
     }
 
-    if (file.size > 16 * 1024 * 1024) {
-        alert('Image size must be less than 16MB.');
-        this.value = '';
-        return;
+    if (file.size > MAX_FILE_SIZE) {
+        showError('Image size must be 16 MB or less.');
+        imageInput.value = '';
+        updateWorkflowUI();
+        return false;
     }
+
+    clearError();
 
     const reader = new FileReader();
-
     reader.onload = function (event) {
-
         previewImage.src = event.target.result;
+        previewFileName.textContent = file.name;
+        previewFileSize.textContent = formatFileSize(file.size);
+        emptyState.style.display = 'none';
         preview.style.display = 'block';
-
         uploadArea.classList.add('valid');
-
+        updateWorkflowUI();
     };
-
     reader.readAsDataURL(file);
+    return true;
+}
 
+imageInput.addEventListener('change', function () {
+    const file = this.files[0];
+    if (file) {
+        handleSelectedFile(file);
+    }
 });
 
+// Browse & Change buttons
+browseFilesBtn.addEventListener('click', function (event) {
+    event.stopPropagation();
+    imageInput.click();
+});
+
+changeImageBtn.addEventListener('click', function (event) {
+    event.stopPropagation();
+    imageInput.click();
+});
 
 // Remove uploaded image
-removeBtn.addEventListener('click', function () {
-
+removeBtn.addEventListener('click', function (event) {
+    event.stopPropagation();
     imageInput.value = '';
-
     previewImage.src = '';
+    previewFileName.textContent = '';
+    previewFileSize.textContent = '';
     preview.style.display = 'none';
-
+    emptyState.style.display = 'flex';
     uploadArea.classList.remove('valid');
-
+    clearError();
+    updateWorkflowUI();
 });
 
+// Drag and drop responsiveness
+['dragenter', 'dragover'].forEach(function (eventName) {
+    uploadArea.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        uploadArea.classList.add('is-dragover');
+    });
+});
 
-// Update chemical test options
+['dragleave', 'dragend'].forEach(function (eventName) {
+    uploadArea.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!uploadArea.contains(event.relatedTarget)) {
+            uploadArea.classList.remove('is-dragover');
+        }
+    });
+});
+
+uploadArea.addEventListener('drop', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    uploadArea.classList.remove('is-dragover');
+
+    const files = event.dataTransfer && event.dataTransfer.files;
+    if (!files || !files.length) {
+        return;
+    }
+
+    const file = files[0];
+    if (typeof DataTransfer !== 'undefined') {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        imageInput.files = dataTransfer.files;
+    }
+    handleSelectedFile(file);
+});
+
+// Update chemical test options dynamically
 function updateChemicalTests() {
-
     const selectedCategory = categorySelect.value;
 
     chemicalSelect.innerHTML =
         '<option value="">-- No Chemical Test --</option>';
 
     if (!selectedCategory || !foodCategories[selectedCategory]) {
+        chemicalHelperText.textContent =
+            'Select a food category to view category-specific chemical tests.';
         return;
     }
 
@@ -232,45 +593,62 @@ function updateChemicalTests() {
         foodCategories[selectedCategory].adulterants || [];
 
     adulterants.forEach(function (adulterant) {
-
         const option = document.createElement('option');
-
         option.value = adulterant;
-
         option.textContent =
             'Test for ' +
             adulterant.replace(/_/g, ' ')
                       .replace(/\b\w/g, letter => letter.toUpperCase());
-
         chemicalSelect.appendChild(option);
-
     });
 
+    chemicalHelperText.textContent =
+        'Loaded ' + adulterants.length + ' chemical screening option' +
+        (adulterants.length === 1 ? '' : 's') + ' for ' +
+        foodCategories[selectedCategory].name + '.';
 }
 
+// Listen for select changes too
+categorySelect.addEventListener('change', function () {
+    selectCategory(this.value);
+});
 
-// Listen for category changes
-categorySelect.addEventListener('change', updateChemicalTests);
-
-
-// Initialize dropdown
-updateChemicalTests();
-
+// Pre-select category if provided via ?category=... query param
+const urlParams = new URLSearchParams(window.location.search);
+const initialCategory = urlParams.get('category');
+if (initialCategory && foodCategories[initialCategory]) {
+    selectCategory(initialCategory);
+} else {
+    updateChemicalTests();
+    updateWorkflowUI();
+}
 
 // Form submission
 uploadForm.addEventListener('submit', function (event) {
+    const hasCategory = Boolean(categorySelect.value && foodCategories[categorySelect.value]);
+    const hasImage = imageInput.files && imageInput.files.length > 0;
 
-    if (!imageInput.files.length) {
+    if (!hasCategory) {
         event.preventDefault();
-        alert('Please upload a food sample image.');
+        showError('Please select a food category before starting analysis.');
+        if (categoryCards[0]) {
+            categoryCards[0].focus();
+        }
         return;
     }
 
-    submitBtn.textContent = 'Analyzing Sample...';
+    if (!hasImage) {
+        event.preventDefault();
+        showError('Please upload a food sample image before starting analysis.');
+        browseFilesBtn.focus();
+        return;
+    }
+
+    clearError();
+    isSubmitting = true;
     submitBtn.disabled = true;
-
+    submitBtn.classList.add('is-loading');
+    submitBtnLabel.textContent = 'Analyzing Food Sample...';
 });
-
 </script>
-
 {% endblock %}
