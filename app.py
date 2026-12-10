@@ -3,6 +3,7 @@ from flask import (
     redirect, url_for, send_file
 )
 from flask_cors import CORS
+import os
 import sqlite3
 import uuid
 from datetime import datetime as DateTime
@@ -43,6 +44,27 @@ CORS(app)
 UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 REPORTS_FOLDER.mkdir(parents=True, exist_ok=True)
 DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+
+def ensure_database():
+    """Initialize SQLite schema and seed data if tables are missing."""
+    needs_init = not DATABASE_PATH.exists()
+    if not needs_init:
+        conn = sqlite3.connect(str(DATABASE_PATH))
+        try:
+            row = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='food_samples'"
+            ).fetchone()
+            needs_init = row is None
+        finally:
+            conn.close()
+
+    if needs_init:
+        from init_db import init_database
+        init_database()
+
+
+ensure_database()
 
 
 # =====================================================
@@ -1157,12 +1179,13 @@ if __name__ == '__main__':
     print("Capstone Project - Lovely Professional University")
     print("=" * 60)
 
-    print("Server starting on http://127.0.0.1:5000")
+    port = int(os.environ.get('PORT', 5000))
+    print(f"Server starting on http://0.0.0.0:{port}")
     print("=" * 60)
 
     app.run(
-        host='127.0.0.1',
-        port=5000,
+        host='0.0.0.0',
+        port=port,
         debug=DEBUG
     )
 

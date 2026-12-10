@@ -31,6 +31,9 @@ def init_database():
 
 def populate_knowledge_base(cursor):
     """Populate health knowledge base with adulterant information"""
+    cursor.execute('SELECT COUNT(*) FROM health_knowledge_base')
+    if cursor.fetchone()[0] > 0:
+        return
 
     health_data = [
         # Milk adulterants
