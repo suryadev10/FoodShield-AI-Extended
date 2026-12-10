@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - FoodShield AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-badge">🛡️ FoodShield AI</div>
+        <h1>AI-Based Food Adulteration Detection</h1>
+        <p class="hero-subtitle">Multi-modal detection system for milk, turmeric powder, black pepper, red chilli powder and cinnamon powder using image analysis and chemical test integration</p>
+        <div class="hero-actions">
+             <a href="{{ url_for('upload') }}" class="btn btn-primary btn-large hero-cta">
+        	<span>Start Detection</span>
+        	<span class="cta-arrow">→</span>
+            </a>
+        </div>
+        <div class="hero-image">
+            <div class="feature-badge">🥛 Milk</div>
+            <div class="feature-badge">🌿 Turmeric</div>
+            <div class="feature-badge">🫑 Black Pepper</div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📸</div>
+                <h3>Upload Image</h3>
+                <p>Take or upload a photo of your food sample for AI analysis.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🧪</div>
+                <h3>Chemical Test</h3>
+                <p>Optionally enter documented chemical test results for verification.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3>Multi-Modal Fusion</h3>
+                <p>AI combines image and chemical data for consolidated assessment.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Health Report</h3>
+                <p>Get detailed health impact information and recommended actions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="container">
+        <h2 class="section-title">Supported Food Categories</h2>
+        <div class="categories-grid">
+            {% for key, category in food_categories.items() %}
+            <div class="category-card pure-food">
+                <div class="category-icon">{{ '🥛' if key == 'milk' else '🌿' if key == 'turmeric' else '🌶️' if key == 'red_chilli' else '🟤' if key == 'cinnamon' else '🫑' }}</div>
+                <h3>{{ category.name }}</h3>
+                <p>Common adulterants: {{ category.adulterants | join(', ') }}</p>
+                <a href="{{ url_for('upload') }}?category={{ key }}" class="btn btn-outline">Test {{ category.name }}</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="container">
+        <h2 class="section-title">System Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" id="stat-total">-</div>
+                <div class="stat-label">Total Samples Tested</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="stat-adulterated">-</div>
+                <div class="stat-label">Adulteration Detected</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="stat-pure">-</div>
+                <div class="stat-label">Pure Samples</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load statistics from API
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('stat-total').textContent = data.total_samples || 0;
+            document.getElementById('stat-adulterated').textContent = data.adulterated_detected || 0;
+            document.getElementById('stat-pure').textContent = data.pure_samples || 0;
+        })
+        .catch(error => console.log('Stats load error:', error));
+</script>
+{% endblock %}

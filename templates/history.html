@@ -1,0 +1,659 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Detection History | FoodShield AI{% endblock %}
+
+{% block content %}
+
+<style>
+/* HISTORY DASHBOARD */
+.history-container {
+    max-width: 1450px;
+    margin: 35px auto;
+    padding: 0 24px 50px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.history-header h1 {
+    margin: 0;
+    font-size: 30px;
+    color: #0f172a;
+}
+
+body.dark-mode .history-header h1 {
+    color: #f8fafc;
+}
+
+.history-subtitle {
+    color: #64748b;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+body.dark-mode .history-subtitle {
+    color: #94a3b8;
+}
+
+.history-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.history-stat {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 21px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.04);
+}
+
+body.dark-mode .history-stat {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.history-stat-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #e0f2fe;
+    font-size: 23px;
+}
+
+body.dark-mode .history-stat-icon {
+    background: #0c4a6e;
+}
+
+.history-stat-label {
+    color: #64748b;
+    font-size: 13px;
+}
+
+body.dark-mode .history-stat-label {
+    color: #94a3b8;
+}
+
+.history-stat-value {
+    color: #0f172a;
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 3px;
+}
+
+body.dark-mode .history-stat-value {
+    color: #f8fafc;
+}
+
+/* SEARCH AND FILTERS */
+.history-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 16px;
+    border-radius: 15px;
+    margin-bottom: 18px;
+}
+
+body.dark-mode .history-toolbar {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.history-search {
+    flex: 1;
+    min-width: 220px;
+}
+
+.history-search input,
+.history-filter select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #0f172a;
+    outline: none;
+    font-size: 14px;
+}
+
+body.dark-mode .history-search input,
+body.dark-mode .history-filter select {
+    background: #0f172a;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+.history-search input:focus,
+.history-filter select:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14,165,233,.12);
+}
+
+.history-filter {
+    min-width: 190px;
+}
+
+.history-result-count {
+    color: #64748b;
+    font-size: 13px;
+    margin-left: auto;
+}
+
+body.dark-mode .history-result-count {
+    color: #94a3b8;
+}
+
+/* TABLE */
+.history-table-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+}
+
+body.dark-mode .history-table-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.history-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.history-table thead {
+    background: #f1f5f9;
+}
+
+body.dark-mode .history-table thead {
+    background: #0f172a;
+}
+
+.history-table th {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    padding: 17px 15px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+body.dark-mode .history-table th {
+    color: #94a3b8;
+}
+
+.history-table td {
+    padding: 16px 15px;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+body.dark-mode .history-table td {
+    color: #cbd5e1;
+    border-color: #334155;
+}
+
+.history-table tbody tr {
+    transition: background .2s ease;
+}
+
+.history-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+body.dark-mode .history-table tbody tr:hover {
+    background: #26374f;
+}
+
+.history-id {
+    font-weight: 800;
+    color: #0284c7;
+}
+
+.history-food {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+body.dark-mode .history-food {
+    color: #f8fafc;
+}
+
+.history-muted {
+    color: #94a3b8;
+    font-size: 11px;
+    display: block;
+    margin-top: 4px;
+    max-width: 150px;
+    overflow-wrap: anywhere;
+}
+
+.history-date {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* STATUS BADGES */
+.history-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 220px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.status-danger {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.status-success {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.status-warning {
+    color: #a16207;
+    background: #fef3c7;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.risk-high,
+.risk-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.risk-medium {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.risk-low {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+body.dark-mode .risk-badge.risk-unknown {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+.history-confidence {
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.history-explanation {
+    max-width: 190px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+body.dark-mode .history-explanation {
+    color: #94a3b8;
+}
+
+/* ACTIONS */
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.history-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s ease;
+}
+
+.history-view {
+    color: #0369a1 !important;
+    background: #e0f2fe;
+}
+
+.history-download {
+    color: #475569 !important;
+    background: #e2e8f0;
+}
+
+.history-action:hover {
+    transform: translateY(-2px);
+    filter: brightness(.95);
+}
+
+body.dark-mode .history-view {
+    color: #7dd3fc !important;
+    background: #0c4a6e;
+}
+
+body.dark-mode .history-download {
+    color: #cbd5e1 !important;
+    background: #334155;
+}
+
+/* EMPTY AND NO MATCH STATES */
+.history-empty {
+    text-align: center;
+    padding: 65px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+}
+
+body.dark-mode .history-empty {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+.history-empty-icon {
+    font-size: 42px;
+    margin-bottom: 14px;
+}
+
+.history-no-match {
+    display: none;
+    text-align: center;
+    padding: 35px 15px;
+    color: #64748b;
+}
+
+body.dark-mode .history-no-match {
+    color: #94a3b8;
+}
+
+@media (max-width: 650px) {
+    .history-container {
+        padding: 0 13px 35px;
+        margin-top: 22px;
+    }
+
+    .history-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .history-header h1 {
+        font-size: 25px;
+    }
+
+    .history-toolbar {
+        align-items: stretch;
+    }
+
+    .history-search,
+    .history-filter {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .history-result-count {
+        margin-left: 0;
+    }
+}
+</style>
+
+<div class="history-container">
+
+    <div class="history-header">
+        <div>
+            <h1>Detection History</h1>
+            <p class="history-subtitle">
+                Review and manage your previous food sample analyses.
+            </p>
+        </div>
+
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">
+            + New Analysis
+        </a>
+    </div>
+
+    {% if history %}
+
+    <div class="history-summary">
+        <div class="history-stat">
+            <div class="history-stat-icon">📊</div>
+            <div>
+                <div class="history-stat-label">Total Analyses</div>
+                <div class="history-stat-value">{{ history|length }}</div>
+            </div>
+        </div>
+
+        <div class="history-stat">
+            <div class="history-stat-icon">🧪</div>
+            <div>
+                <div class="history-stat-label">Food Samples Tested</div>
+                <div class="history-stat-value">{{ history|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-toolbar">
+
+        <div class="history-search">
+            <input
+                type="search"
+                id="historySearch"
+                placeholder="Search ID, food, adulterant..."
+                aria-label="Search detection history"
+            >
+        </div>
+
+        <div class="history-filter">
+            <select id="historyStatus" aria-label="Filter by assessment">
+                <option value="all">All assessments</option>
+                <option value="danger">Possible adulteration</option>
+                <option value="success">No strong indication</option>
+                <option value="warning">Other / pending</option>
+            </select>
+        </div>
+
+        <span class="history-result-count" id="historyResultCount">
+            {{ history|length }} records
+        </span>
+
+    </div>
+
+    <div class="history-table-card">
+        <div class="history-table-scroll">
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Sample</th>
+                        <th>Food Category</th>
+                        <th>Date</th>
+                        <th>Assessment</th>
+                        <th>Adulterant</th>
+                        <th>Risk</th>
+                        <th>Confidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+
+                    {% for item in history %}
+
+                    <tr class="history-row"
+                        data-status="{% if item.assessment and 'adulterat' in item.assessment|lower %}danger{% elif item.assessment and 'pure' in item.assessment|lower %}success{% else %}warning{% endif %}"
+                        data-search="#{{ item.id }} {{ item.food_name }} {{ item.adulterant or '' }} {{ item.assessment or '' }} {{ item.risk_level or '' }}">
+
+                        <td>
+                            <span class="history-id">#{{ item.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="history-food">{{ item.food_name }}</span>
+                            <span class="history-muted">
+                                {{ item.image_filename }}
+                            </span>
+                        </td>
+
+                        <td class="history-date">
+                            {{ item.upload_timestamp }}
+                        </td>
+
+                        <td>
+                            <span class="history-badge
+                                {% if item.assessment and 'adulterat' in item.assessment|lower %}
+                                    status-danger
+                                {% elif item.assessment and 'pure' in item.assessment|lower %}
+                                    status-success
+                                {% else %}
+                                    status-warning
+                                {% endif %}">
+                                {{ (item.assessment or 'Pending')|truncate(35) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.adulterant or '—' }}
+                        </td>
+
+                        <td>
+                            <span class="risk-badge risk-{{ (item.risk_level or 'unknown')|lower }}">
+                                {{ item.risk_level or 'Unknown' }}
+                            </span>
+                        </td>
+
+                        <td class="history-confidence">
+                            {{ "%.1f"|format((item.confidence or 0) * 100) }}%
+                        </td>
+
+                        <td>
+                            <div class="history-actions">
+                                <a
+                                    href="{{ url_for('view_result', sample_id=item.id) }}"
+                                    class="history-action history-view">
+                                    View
+                                </a>
+
+                                <a
+                                    href="{{ url_for('download_report', sample_id=item.id) }}"
+                                    class="history-action history-download">
+                                    Download
+                                </a>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="history-no-match" id="historyNoMatch">
+            No matching records found.
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="history-empty">
+        <div class="history-empty-icon">📋</div>
+        <h3>No detection history yet</h3>
+        <p>Upload a food sample to start your first analysis.</p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">
+            Start Detection
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("historySearch");
+    const status = document.getElementById("historyStatus");
+    const rows = Array.from(document.querySelectorAll(".history-row"));
+    const count = document.getElementById("historyResultCount");
+    const noMatch = document.getElementById("historyNoMatch");
+
+    if (!search || !status) return;
+
+    function filterHistory() {
+        const query = search.value.toLowerCase().trim();
+        const selectedStatus = status.value;
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const searchText = row.dataset.search.toLowerCase();
+            const matchesSearch = searchText.includes(query);
+            const matchesStatus =
+                selectedStatus === "all" ||
+                row.dataset.status === selectedStatus;
+
+            const show = matchesSearch && matchesStatus;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visible++;
+        });
+
+        count.textContent = visible + " of " + rows.length + " records";
+        noMatch.style.display = visible === 0 ? "block" : "none";
+    }
+
+    search.addEventListener("input", filterHistory);
+    status.addEventListener("change", filterHistory);
+
+});
+</script>
+
+{% endblock %}

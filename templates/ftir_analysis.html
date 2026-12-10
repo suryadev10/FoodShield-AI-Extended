@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container" style="max-width: 950px; margin: 40px auto; padding: 20px;">
+
+    <h1>FTIR Spectral Analysis</h1>
+
+    <p>
+        Upload an FTIR spectral CSV file to analyse turmeric
+        adulteration using the trained machine learning model.
+    </p>
+
+    <div style="background: #f5f5f5; padding: 25px; border-radius: 10px; margin-top: 25px;">
+
+        <h3>Upload FTIR Dataset</h3>
+
+        <form method="POST"
+              action="{{ url_for('ftir_analysis') }}"
+              enctype="multipart/form-data">
+
+            <label for="ftir_file">
+                Select your FTIR CSV file:
+            </label>
+
+            <input
+                type="file"
+                id="ftir_file"
+                name="ftir_file"
+                accept=".csv"
+                required
+                style="display: block; margin: 15px 0;"
+            >
+
+            <button type="submit"
+                    style="padding: 12px 25px; cursor: pointer;">
+                Analyse FTIR Data
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if error %}
+        <div style="background: #ffe5e5; padding: 15px; margin-top: 20px; border-radius: 8px;">
+            <strong>Error:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    {% if results %}
+
+        <div style="margin-top: 30px;">
+
+            <h2>FTIR Analysis Results</h2>
+
+            {% for result in results %}
+
+                <div style="border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 8px;">
+
+                    <h3>Sample {{ loop.index }}</h3>
+
+                    <p>
+                        <strong>Predicted adulteration level:</strong>
+                        {{ result.predicted_level }}%
+                    </p>
+
+                    <p>
+                        <strong>Prediction:</strong>
+                        {{ result.prediction_label }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <div style="background: #fff4d6; padding: 18px; margin-top: 30px; border-radius: 8px;">
+
+        <h3>Important Research Limitations</h3>
+
+        <ul>
+            <li>This model is trained specifically for turmeric adulterated with wheat flour.</li>
+            <li>The CSV must contain exactly 2522 spectral columns in the trained order.</li>
+            <li>Use compatible ATR-FTIR spectral measurements.</li>
+            <li>This is a research prototype, not a certified laboratory test.</li>
+            <li>Predictions should not be treated as definitive food-safety confirmation.</li>
+        </ul>
+
+    </div>
+
+</div>
+
+{% endblock %}

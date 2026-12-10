@@ -1,0 +1,32 @@
+.venv/
+.venv311/
+__pycache__/
+*.pyc
+.env
+*.db
+instance/
+uploads/
+reports/
+
+dataset/*
+!dataset/features/
+dataset/features/*
+!dataset/features/red_chilli_features.csv
+!dataset/features/cinnamon_features.csv
+
+# Local backups and temporary files
+backup/
+app_backup_*.py
+results_backup_*.html
+templates/*_backup_*.html
+python
+New Text Document.txt
+# Local testing and diagnostic files
+test_papaya.jpg
+test_pepper.jpg
+turmeric_external_contact_sheet.jpg
+milk_dataset_conflicts.csv
+milk_zip2_conflicts.csv
+
+# Old model backup
+ml/models/turmeric_adulteration_svm_backup.joblib

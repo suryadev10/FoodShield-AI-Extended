@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}DART Rapid Tests | FoodShield AI{% endblock %}
+{% block content %}
+<section class="dart-hero">
+  <div class="dart-hero-copy">
+    <span class="dart-eyebrow">FOOD SAFETY AWARENESS</span>
+    <h1>DART – Detect Adulteration with Rapid Tests</h1>
+    <p>Explore household-level screening observations for common food adulterants. Learn what to look for, what a result may mean, and when laboratory testing is needed.</p>
+    <div class="dart-hero-actions"><a class="btn btn-primary" href="#dart-categories">Explore categories</a><a class="dart-text-link" href="{{ url_for('dart_sensory') }}">Sensory evaluation quick tests →</a></div>
+  </div>
+  <div class="dart-hero-art"><img src="{{ url_for('static', filename='images/dart-ui-concept.png') }}" alt="FoodShield AI DART interface concept illustration"></div>
+</section>
+<div class="dart-notice"><strong>Important:</strong> These are awareness and preliminary screening methods adapted from the FSSAI DART guide. They cannot prove that food is safe or adulterated. Do not taste test samples or attempt flame, solvent, or hazardous-chemical procedures. Use an accredited laboratory for confirmation.</div>
+<section id="dart-categories" class="dart-section">
+  <div class="dart-section-heading"><div><span class="dart-eyebrow">BROWSE THE GUIDE</span><h2>Food test categories</h2></div><span class="dart-count">{{ total_tests }} listed tests</span></div>
+  <div class="dart-category-grid">
+  {% for category in categories %}
+    <a class="dart-category-card" href="{{ url_for('dart_category', category_slug=category.slug) }}">
+      <div class="dart-category-icon">{{ category.icon }}</div><div class="dart-category-body"><h3>{{ category.name }}</h3><p>{{ category.description }}</p><span class="dart-pill">{{ category.tests|length }} tests</span></div><span class="dart-arrow">→</span>
+    </a>
+  {% endfor %}
+    <a class="dart-category-card dart-sensory-card" href="{{ url_for('dart_sensory') }}"><div class="dart-category-icon">👁️</div><div class="dart-category-body"><h3>Sensory evaluation quick tests</h3><p>Visual and sensory warning signs listed in the DART guide, with safety cautions.</p><span class="dart-pill">{{ sensory_tests|length }} entries</span></div><span class="dart-arrow">→</span></a>
+  </div>
+</section>
+<section class="dart-about"><h2>About this section</h2><p>This FoodShield AI learning section is an independently prepared, paraphrased educational companion to the public <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">FSSAI DART guide</a>. It is not an official FSSAI service and does not provide laboratory certification.</p></section>
+{% endblock %}

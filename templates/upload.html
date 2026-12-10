@@ -1,0 +1,276 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Upload & Detect - FoodShield AI{% endblock %}
+
+{% block content %}
+
+<div class="upload-section">
+    <div class="upload-container">
+
+        <div class="upload-header">
+            <h1>Food Sample Analysis</h1>
+            <p>Upload an image and optionally enter chemical test results</p>
+        </div>
+
+        <div class="upload-form-container">
+
+            <form id="uploadForm"
+                  method="POST"
+                  action="{{ url_for('upload') }}"
+                  enctype="multipart/form-data">
+
+                <!-- Food Category -->
+                <div class="form-group">
+                    <label for="food_category">
+                        Select Food Category <span class="required">*</span>
+                    </label>
+
+                    <select id="food_category"
+                            name="food_category"
+                            class="form-select"
+                            required>
+
+                        <option value="">-- Choose Category --</option>
+
+                        {% for key, category in food_categories.items() %}
+                        <option value="{{ key }}">
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="form-group">
+
+                    <label for="image">
+                        Upload Food Sample Image <span class="required">*</span>
+                    </label>
+
+                    <div class="image-upload-area" id="imageUploadArea">
+
+                        <input type="file"
+                               id="image"
+                               name="image"
+                               accept="image/*"
+                               class="file-input"
+                               required>
+
+                        <div class="upload-preview"
+                             id="uploadPreview"
+                             style="display: none;">
+
+                            <img id="previewImage"
+                                 src=""
+                                 alt="Food Sample Preview">
+
+                            <button type="button"
+                                    id="removeImage"
+                                    class="btn btn-danger btn-small">
+                                Remove
+                            </button>
+
+                        </div>
+
+                        <div class="upload-hint">
+                            JPG, PNG, GIF, BMP (max 16MB)
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Chemical Test Type -->
+                <div class="form-group">
+
+                    <label for="chemical_test_type">
+                        Chemical Test Type (Optional)
+                    </label>
+
+                    <select id="chemical_test_type"
+                            name="chemical_test_type"
+                            class="form-select">
+
+                        <option value="">-- No Chemical Test --</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Chemical Test Result -->
+                <div class="form-group">
+
+                    <label for="chemical_result">
+                        Chemical Test Result
+                    </label>
+
+                    <select id="chemical_result"
+                            name="chemical_result"
+                            class="form-select">
+
+                        <option value="">-- Select Result --</option>
+                        <option value="positive">
+                            Positive (Adulterant Detected)
+                        </option>
+                        <option value="negative">
+                            Negative (No Adulterant)
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Submit -->
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="btn btn-primary btn-large"
+                            id="submitBtn">
+
+                        Analyze Sample
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+// Food categories provided by Flask
+const foodCategories = {{ food_categories | tojson }};
+
+
+// Elements
+const uploadForm = document.getElementById('uploadForm');
+const submitBtn = document.getElementById('submitBtn');
+
+const imageInput = document.getElementById('image');
+const preview = document.getElementById('uploadPreview');
+const previewImage = document.getElementById('previewImage');
+
+const removeBtn = document.getElementById('removeImage');
+const uploadArea = document.getElementById('imageUploadArea');
+
+const categorySelect = document.getElementById('food_category');
+const chemicalSelect = document.getElementById('chemical_test_type');
+
+
+// Image preview
+imageInput.addEventListener('change', function () {
+
+    const file = this.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please select a valid image file.');
+        this.value = '';
+        return;
+    }
+
+    if (file.size > 16 * 1024 * 1024) {
+        alert('Image size must be less than 16MB.');
+        this.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+
+        previewImage.src = event.target.result;
+        preview.style.display = 'block';
+
+        uploadArea.classList.add('valid');
+
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+
+// Remove uploaded image
+removeBtn.addEventListener('click', function () {
+
+    imageInput.value = '';
+
+    previewImage.src = '';
+    preview.style.display = 'none';
+
+    uploadArea.classList.remove('valid');
+
+});
+
+
+// Update chemical test options
+function updateChemicalTests() {
+
+    const selectedCategory = categorySelect.value;
+
+    chemicalSelect.innerHTML =
+        '<option value="">-- No Chemical Test --</option>';
+
+    if (!selectedCategory || !foodCategories[selectedCategory]) {
+        return;
+    }
+
+    const adulterants =
+        foodCategories[selectedCategory].adulterants || [];
+
+    adulterants.forEach(function (adulterant) {
+
+        const option = document.createElement('option');
+
+        option.value = adulterant;
+
+        option.textContent =
+            'Test for ' +
+            adulterant.replace(/_/g, ' ')
+                      .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        chemicalSelect.appendChild(option);
+
+    });
+
+}
+
+
+// Listen for category changes
+categorySelect.addEventListener('change', updateChemicalTests);
+
+
+// Initialize dropdown
+updateChemicalTests();
+
+
+// Form submission
+uploadForm.addEventListener('submit', function (event) {
+
+    if (!imageInput.files.length) {
+        event.preventDefault();
+        alert('Please upload a food sample image.');
+        return;
+    }
+
+    submitBtn.textContent = 'Analyzing Sample...';
+    submitBtn.disabled = true;
+
+});
+
+</script>
+
+{% endblock %}

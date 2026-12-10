@@ -1,0 +1,19 @@
+FOODSHIELD DATASET AUDIT
+=======================
+
+Dataset folder: C:\Users\surya\OneDrive\Documents\Default Project\Food_Adulteration_Detector\dataset
+Total readable images: 350
+Unique image hashes: 349
+Duplicate image groups: 1
+Conflicting-label duplicate groups: 0
+Unreadable images: 0
+
+IMAGES PER FOLDER LABEL
+-----------------------
+0%: 50
+1%: 50
+2%: 50
+3%: 50
+5%: 50
+7%: 50
+9%: 50
