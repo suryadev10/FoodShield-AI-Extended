@@ -1,16 +1,73 @@
 {% extends 'base.html' %}
-{% block title %}{{ test.title }} | DART | FoodShield AI{% endblock %}
+{% from '_icons.html' import ui_icon, category_icon %}
+
+{% block title %}{{ test.title }} | Rapid Chemical Tests | FoodShield AI{% endblock %}
+
 {% block content %}
-<div class="dart-breadcrumb"><a href="{{ url_for('dart_home') }}">DART</a><span>›</span><a href="{{ url_for('dart_category', category_slug=category.slug) }}">{{ category.name }}</a><span>›</span><span>{{ test.title }}</span></div>
-<header class="dart-detail-header"><span class="dart-eyebrow">HOUSEHOLD AWARENESS GUIDE</span><h1>{{ test.title }}</h1><p>{{ test.food }} <span>•</span> Possible concern: {{ test.adulterant }}</p></header>
+<div class="dart-breadcrumb">
+  <a href="{{ url_for('dart_home') }}">Rapid Chemical Tests</a>
+  <span aria-hidden="true">&rsaquo;</span>
+  <a href="{{ url_for('dart_category', category_slug=category.slug) }}">{{ category.name }}</a>
+  <span aria-hidden="true">&rsaquo;</span>
+  <span>{{ test.title }}</span>
+</div>
+
+<header class="dart-detail-header">
+  <span class="dart-eyebrow">HOUSEHOLD AWARENESS GUIDE</span>
+  <h1>{{ test.title }}</h1>
+  <p>{{ test.food }} <span>&bull;</span> Possible Concern: {{ test.adulterant }}</p>
+</header>
+
 <div class="dart-detail-grid">
   <main class="dart-detail-main">
-    <section class="dart-panel"><h2><span>🧪</span> What this screening looks for</h2><p>{{ test.adulterant }} in {{ test.food|lower }}.</p>{% if test.id == 'papaya-black-pepper' %}<figure class="dart-test-photo"><img src="{{ url_for('static', filename='images/papaya-black-pepper-comparison.png') }}" alt="AI-generated educational comparison of black peppercorns and papaya seeds"><figcaption>AI-generated educational illustration. Actual samples vary; this is not a diagnostic reference image.</figcaption></figure>{% else %}<div class="dart-visual-placeholder"><div class="dart-visual-icon">{{ category.icon }}</div><div><strong>Educational visual</strong><p>Test-specific original imagery will be added in the next image batch. This placeholder avoids presenting a generic image as scientific evidence.</p></div></div>{% endif %}</section>
-    <section class="dart-panel"><h2><span>📋</span> Method overview</h2><ol class="dart-steps">{% for step in test.steps %}<li>{{ step }}</li>{% endfor %}</ol></section>
-    <section class="dart-panel"><h2><span>🔎</span> Observation described in the guide</h2><p>{{ test.observation }}</p></section>
-    <section class="dart-panel"><h2><span>🧰</span> Materials mentioned</h2><p>{{ test.materials }}</p></section>
-    <section class="dart-panel dart-safety"><h2><span>⚠️</span> Safety and limitations</h2><p>{{ test.safety }}</p><p><strong>Do not consume the tested sample.</strong> If adulteration is suspected, retain the sample safely and contact the relevant food-safety authority or an accredited laboratory.</p></section>
+    <section class="dart-panel">
+      <h2><span class="dart-heading-icon">{{ ui_icon('flask', 'fs-inline-svg') }}</span> What This Screening Looks For</h2>
+      <p>{{ test.adulterant }} in {{ test.food|lower }}.</p>
+      {% if test.id == 'papaya-black-pepper' %}
+      <figure class="dart-test-photo">
+        <img src="{{ url_for('static', filename='images/papaya-black-pepper-comparison.png') }}" alt="Educational comparison of black peppercorns and papaya seeds">
+        <figcaption>Educational visual reference. Actual samples vary; this illustration is not a diagnostic standard.</figcaption>
+      </figure>
+      {% else %}
+      <div class="dart-visual-placeholder">
+        <div class="dart-visual-icon">{{ category_icon(category.slug, 'fs-dart-svg') }}</div>
+        <div>
+          <strong>Educational Reference</strong>
+          <p>Category icon shown as a visual marker. Actual physical specimens vary; confirm suspicious samples via laboratory testing.</p>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="dart-panel">
+      <h2><span class="dart-heading-icon">{{ ui_icon('clipboard', 'fs-inline-svg') }}</span> Method Overview</h2>
+      <ol class="dart-steps">{% for step in test.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    </section>
+
+    <section class="dart-panel">
+      <h2><span class="dart-heading-icon">{{ ui_icon('search', 'fs-inline-svg') }}</span> Observation Described in Guide</h2>
+      <p>{{ test.observation }}</p>
+    </section>
+
+    <section class="dart-panel">
+      <h2><span class="dart-heading-icon">{{ ui_icon('info', 'fs-inline-svg') }}</span> Materials Referenced</h2>
+      <p>{{ test.materials }}</p>
+    </section>
+
+    <section class="dart-panel dart-safety">
+      <h2><span class="dart-heading-icon">{{ ui_icon('alert', 'fs-inline-svg') }}</span> Safety and Limitations</h2>
+      <p>{{ test.safety }}</p>
+      <p><strong>Do not consume the tested sample.</strong> If adulteration is suspected, retain the sample safely and contact the relevant food-safety authority or an accredited laboratory.</p>
+    </section>
   </main>
-  <aside class="dart-detail-aside"><div class="dart-panel dart-source-card"><h3>Source</h3><p>Paraphrased from the Food Safety and Standards Authority of India (FSSAI) DART household-awareness guide.</p><a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">Read the FSSAI DART guide ↗</a></div><a class="dart-back-link" href="{{ url_for('dart_category', category_slug=category.slug) }}">← Back to {{ category.name }}</a></aside>
+
+  <aside class="dart-detail-aside">
+    <div class="dart-panel dart-source-card">
+      <h3>Reference Source</h3>
+      <p>Paraphrased from the Food Safety and Standards Authority of India (FSSAI) DART household-awareness guide.</p>
+      <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">Read the FSSAI DART guide &nearr;</a>
+    </div>
+    <a class="dart-back-link" href="{{ url_for('dart_category', category_slug=category.slug) }}">&larr; Back to {{ category.name }}</a>
+  </aside>
 </div>
 {% endblock %}

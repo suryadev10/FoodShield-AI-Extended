@@ -1,7 +1,8 @@
 
 {% extends 'base.html' %}
+{% from '_icons.html' import ui_icon %}
 
-{% block title %}Detection History | FoodShield AI{% endblock %}
+{% block title %}Analysis History | FoodShield AI{% endblock %}
 
 {% block content %}
 
@@ -70,13 +71,14 @@ body.dark-mode .history-stat {
     height: 48px;
     display: grid;
     place-items: center;
-    border-radius: 13px;
-    background: #e0f2fe;
-    font-size: 23px;
+    border-radius: 12px;
+    background: #E8F1FA;
+    color: #163A5F;
 }
 
 body.dark-mode .history-stat-icon {
-    background: #0c4a6e;
+    background: #17304F;
+    color: #7DD3FC;
 }
 
 .history-stat-label {
@@ -397,8 +399,19 @@ body.dark-mode .history-empty {
 }
 
 .history-empty-icon {
-    font-size: 42px;
-    margin-bottom: 14px;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #E8F1FA;
+    color: #163A5F;
+}
+
+body.dark-mode .history-empty-icon {
+    background: #17304F;
+    color: #7DD3FC;
 }
 
 .history-no-match {
@@ -447,14 +460,15 @@ body.dark-mode .history-no-match {
 
     <div class="history-header">
         <div>
-            <h1>Detection History</h1>
+            <h1>Analysis History</h1>
             <p class="history-subtitle">
-                Review and manage your previous food sample analyses.
+                Review and manage recorded food sample screening reports.
             </p>
         </div>
 
         <a href="{{ url_for('upload') }}" class="btn btn-primary">
-            + New Analysis
+            {{ ui_icon('scan', 'fs-btn-svg') }}
+            <span>New Food Analysis</span>
         </a>
     </div>
 
@@ -462,7 +476,7 @@ body.dark-mode .history-no-match {
 
     <div class="history-summary">
         <div class="history-stat">
-            <div class="history-stat-icon">📊</div>
+            <div class="history-stat-icon">{{ ui_icon('chart', 'fs-card-svg') }}</div>
             <div>
                 <div class="history-stat-label">Total Analyses</div>
                 <div class="history-stat-value">{{ history|length }}</div>
@@ -470,7 +484,7 @@ body.dark-mode .history-no-match {
         </div>
 
         <div class="history-stat">
-            <div class="history-stat-icon">🧪</div>
+            <div class="history-stat-icon">{{ ui_icon('flask', 'fs-card-svg') }}</div>
             <div>
                 <div class="history-stat-label">Food Samples Tested</div>
                 <div class="history-stat-value">{{ history|length }}</div>
@@ -558,12 +572,12 @@ body.dark-mode .history-no-match {
                         </td>
 
                         <td>
-                            {{ item.adulterant or '—' }}
+                            {{ item.adulterant.replace('_', ' ') | title if item.adulterant and item.adulterant != 'None' else 'None Detected' }}
                         </td>
 
                         <td>
                             <span class="risk-badge risk-{{ (item.risk_level or 'unknown')|lower }}">
-                                {{ item.risk_level or 'Unknown' }}
+                                {{ (item.risk_level or 'Unknown') | title }}
                             </span>
                         </td>
 
@@ -604,11 +618,12 @@ body.dark-mode .history-no-match {
     {% else %}
 
     <div class="history-empty">
-        <div class="history-empty-icon">📋</div>
-        <h3>No detection history yet</h3>
-        <p>Upload a food sample to start your first analysis.</p>
+        <div class="history-empty-icon">{{ ui_icon('clipboard', 'fs-card-svg') }}</div>
+        <h3>No Analysis History Yet</h3>
+        <p>Upload a food sample to begin your first multi-modal screening report.</p>
         <a href="{{ url_for('upload') }}" class="btn btn-primary">
-            Start Detection
+            {{ ui_icon('scan', 'fs-btn-svg') }}
+            <span>Start Food Analysis</span>
         </a>
     </div>
 

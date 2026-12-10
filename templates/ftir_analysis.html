@@ -1,97 +1,92 @@
-
 {% extends "base.html" %}
+{% from '_icons.html' import ui_icon %}
+
+{% block title %}FTIR Spectral Analysis - FoodShield AI{% endblock %}
 
 {% block content %}
+<section class="fs-ftir-page">
+    <div class="fs-ftir-container">
 
-<div class="container" style="max-width: 950px; margin: 40px auto; padding: 20px;">
+        <header class="fs-page-header">
+            <span class="fs-section-eyebrow">SPECTROSCOPY WORKFLOW</span>
+            <h1>FTIR Spectral Analysis</h1>
+            <p>
+                Upload an ATR-FTIR spectral CSV file to estimate wheat-flour adulteration in turmeric powder using the trained Support Vector Machine model.
+            </p>
+        </header>
 
-    <h1>FTIR Spectral Analysis</h1>
+        <div class="fs-ftir-card">
+            <div class="fs-ftir-card-head">
+                <div class="fs-ftir-icon">{{ ui_icon('activity', 'fs-card-svg') }}</div>
+                <div>
+                    <h2>Upload FTIR Dataset</h2>
+                    <p>CSV files must contain the 2,522 trained wavenumber spectral columns in the original template order.</p>
+                </div>
+            </div>
 
-    <p>
-        Upload an FTIR spectral CSV file to analyse turmeric
-        adulteration using the trained machine learning model.
-    </p>
+            <form method="POST"
+                  action="{{ url_for('ftir_analysis') }}"
+                  enctype="multipart/form-data"
+                  class="fs-ftir-form">
 
-    <div style="background: #f5f5f5; padding: 25px; border-radius: 10px; margin-top: 25px;">
-
-        <h3>Upload FTIR Dataset</h3>
-
-        <form method="POST"
-              action="{{ url_for('ftir_analysis') }}"
-              enctype="multipart/form-data">
-
-            <label for="ftir_file">
-                Select your FTIR CSV file:
-            </label>
-
-            <input
-                type="file"
-                id="ftir_file"
-                name="ftir_file"
-                accept=".csv"
-                required
-                style="display: block; margin: 15px 0;"
-            >
-
-            <button type="submit"
-                    style="padding: 12px 25px; cursor: pointer;">
-                Analyse FTIR Data
-            </button>
-
-        </form>
-
-    </div>
-
-    {% if error %}
-        <div style="background: #ffe5e5; padding: 15px; margin-top: 20px; border-radius: 8px;">
-            <strong>Error:</strong> {{ error }}
-        </div>
-    {% endif %}
-
-    {% if results %}
-
-        <div style="margin-top: 30px;">
-
-            <h2>FTIR Analysis Results</h2>
-
-            {% for result in results %}
-
-                <div style="border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 8px;">
-
-                    <h3>Sample {{ loop.index }}</h3>
-
-                    <p>
-                        <strong>Predicted adulteration level:</strong>
-                        {{ result.predicted_level }}%
-                    </p>
-
-                    <p>
-                        <strong>Prediction:</strong>
-                        {{ result.prediction_label }}
-                    </p>
-
+                <div class="form-group fs-field">
+                    <label for="ftir_file">
+                        Select FTIR Spectral CSV File <span class="required">*</span>
+                    </label>
+                    <input type="file"
+                           id="ftir_file"
+                           name="ftir_file"
+                           accept=".csv"
+                           class="fs-file-field"
+                           required>
                 </div>
 
-            {% endfor %}
-
+                <button type="submit" class="btn btn-primary fs-ftir-submit">
+                    {{ ui_icon('activity', 'fs-btn-svg') }}
+                    <span>Analyze FTIR Data</span>
+                </button>
+            </form>
         </div>
 
-    {% endif %}
+        {% if error %}
+        <div class="fs-ftir-alert" role="alert">
+            {{ ui_icon('alert', 'fs-inline-svg') }}
+            <div><strong>Validation Error:</strong> {{ error }}</div>
+        </div>
+        {% endif %}
 
-    <div style="background: #fff4d6; padding: 18px; margin-top: 30px; border-radius: 8px;">
+        {% if results %}
+        <section class="fs-ftir-results" aria-label="FTIR Analysis Results">
+            <h2>FTIR Analysis Results</h2>
+            <div class="fs-ftir-results-grid">
+                {% for result in results %}
+                <article class="fs-ftir-result-card">
+                    <div class="fs-ftir-result-head">
+                        <span class="fs-ftir-sample-tag">Sample {{ loop.index }}</span>
+                        <span class="fs-ftir-level">{{ result.predicted_level }}%</span>
+                    </div>
+                    <p><strong>Predicted Adulteration Level:</strong> {{ result.predicted_level }}%</p>
+                    <p><strong>Classification:</strong> {{ result.prediction_label }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
 
-        <h3>Important Research Limitations</h3>
-
-        <ul>
-            <li>This model is trained specifically for turmeric adulterated with wheat flour.</li>
-            <li>The CSV must contain exactly 2522 spectral columns in the trained order.</li>
-            <li>Use compatible ATR-FTIR spectral measurements.</li>
-            <li>This is a research prototype, not a certified laboratory test.</li>
-            <li>Predictions should not be treated as definitive food-safety confirmation.</li>
-        </ul>
+        <aside class="fs-ftir-notice">
+            <div class="fs-ftir-notice-head">
+                {{ ui_icon('info', 'fs-inline-svg') }}
+                <h3>Research Scope &amp; Limitations</h3>
+            </div>
+            <ul>
+                <li>This model is trained specifically for turmeric powder adulterated with wheat flour.</li>
+                <li>The uploaded CSV must contain all 2,522 spectral columns in the trained order.</li>
+                <li>Only compatible ATR-FTIR spectral measurements should be evaluated.</li>
+                <li>This module is a research screening prototype, not a certified laboratory assay.</li>
+                <li>Predictions should be confirmed by an accredited analytical laboratory before regulatory action.</li>
+            </ul>
+        </aside>
 
     </div>
-
-</div>
-
+</section>
 {% endblock %}

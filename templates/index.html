@@ -1,68 +1,121 @@
 {% extends 'base.html' %}
+{% from '_icons.html' import ui_icon, category_icon %}
 
 {% block title %}Home - FoodShield AI{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="hero fs-home-hero">
     <div class="hero-container">
-        <div class="hero-badge">🛡️ FoodShield AI</div>
-        <h1>AI-Based Food Adulteration Detection</h1>
-        <p class="hero-subtitle">Multi-modal detection system for milk, turmeric powder, black pepper, red chilli powder and cinnamon powder using image analysis and chemical test integration</p>
+        <div class="hero-badge">
+            {{ ui_icon('shield', 'fs-inline-svg') }}
+            <span>FoodShield AI &middot; Multi-Modal Screening Platform</span>
+        </div>
+
+        <div class="hero-content">
+            <h1>AI-Based Food Adulteration Detection</h1>
+            <p class="hero-subtitle">
+                Multi-modal screening platform combining computer vision, FTIR spectroscopy, and rapid chemical test integration across common food matrices.
+            </p>
+        </div>
+
         <div class="hero-actions">
-             <a href="{{ url_for('upload') }}" class="btn btn-primary btn-large hero-cta">
-        	<span>Start Detection</span>
-        	<span class="cta-arrow">→</span>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary btn-large hero-cta">
+                {{ ui_icon('scan', 'fs-btn-svg') }}
+                <span>Start Food Analysis</span>
+            </a>
+            <a href="{{ url_for('ftir_analysis') }}" class="btn btn-outline btn-large">
+                {{ ui_icon('activity', 'fs-btn-svg') }}
+                <span>FTIR Spectral Analysis</span>
             </a>
         </div>
-        <div class="hero-image">
-            <div class="feature-badge">🥛 Milk</div>
-            <div class="feature-badge">🌿 Turmeric</div>
-            <div class="feature-badge">🫑 Black Pepper</div>
-            <div class="feature-badge">🌶️ Red Chilli</div>
-            <div class="feature-badge">🟤 Cinnamon</div>
+
+        <div class="hero-image" aria-label="Supported food matrices">
+            {% for key, category in food_categories.items() %}
+            <a href="{{ url_for('upload') }}?category={{ key }}" class="feature-badge">
+                {{ category_icon(key, 'fs-badge-svg') }}
+                <span>{{ category.name }}</span>
+            </a>
+            {% endfor %}
         </div>
     </div>
 </section>
 
 <section class="features-section">
     <div class="container">
-        <h2 class="section-title">How It Works</h2>
+        <div class="fs-section-head">
+            <span class="fs-section-eyebrow">ANALYTICAL WORKFLOW</span>
+            <h2 class="section-title">How Screening Works</h2>
+        </div>
+
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">📸</div>
-                <h3>Upload Image</h3>
-                <p>Take or upload a photo of your food sample for AI analysis.</p>
+                <div class="feature-icon">{{ ui_icon('upload', 'fs-card-svg') }}</div>
+                <h3>Sample Image Acquisition</h3>
+                <p>Upload a high-resolution sample photograph for automated visual feature extraction and model inference.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🧪</div>
-                <h3>Chemical Test</h3>
-                <p>Optionally enter documented chemical test results for verification.</p>
+                <div class="feature-icon">{{ ui_icon('flask', 'fs-card-svg') }}</div>
+                <h3>Chemical Screening Input</h3>
+                <p>Optionally pair rapid reagent or strip test observations to cross-verify preliminary visual indicators.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🔄</div>
-                <h3>Multi-Modal Fusion</h3>
-                <p>AI combines image and chemical data for consolidated assessment.</p>
+                <div class="feature-icon">{{ ui_icon('cpu', 'fs-card-svg') }}</div>
+                <h3>Multi-Modal Signal Fusion</h3>
+                <p>Combine image model predictions with chemical screening signals into a consolidated risk assessment.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">📋</div>
-                <h3>Health Report</h3>
-                <p>Get detailed health impact information and recommended actions.</p>
+                <div class="feature-icon">{{ ui_icon('clipboard', 'fs-card-svg') }}</div>
+                <h3>Risk &amp; Health Reporting</h3>
+                <p>Generate structured screening reports with documented health impact references and recommended actions.</p>
             </div>
         </div>
     </div>
 </section>
 
+{% set category_descriptions = {
+    'milk': 'Colorimetric screening heuristic paired with rapid chemical test integration for dairy adulterants.',
+    'turmeric': 'EfficientNetB0 visual embedding and SVM screening for wheat-flour dilution, plus FTIR spectral analysis.',
+    'black_pepper': 'Object detection screening to identify papaya seed contamination and foreign berry matter.',
+    'red_chilli': 'Deep feature extraction and SVM classification for common bulking agents and artificial fillers.',
+    'cinnamon': 'Automated visual screening for woody shell adulterants and sawdust dilution in ground bark.'
+} %}
+
 <section class="categories-section">
     <div class="container">
-        <h2 class="section-title">Supported Food Categories</h2>
+        <div class="fs-section-head">
+            <span class="fs-section-eyebrow">SCREENING MATRICES</span>
+            <h2 class="section-title">Supported Food Categories</h2>
+        </div>
+
         <div class="categories-grid">
             {% for key, category in food_categories.items() %}
-            <div class="category-card pure-food">
-                <div class="category-icon">{{ '🥛' if key == 'milk' else '🌿' if key == 'turmeric' else '🌶️' if key == 'red_chilli' else '🟤' if key == 'cinnamon' else '🫑' }}</div>
+            <article class="category-card pure-food fs-dashboard-card">
+                <div class="fs-card-top">
+                    <div class="category-icon">{{ category_icon(key, 'fs-matrix-svg') }}</div>
+                    <span class="fs-target-count">{{ category.adulterants | length }} target{{ 's' if (category.adulterants | length) != 1 else '' }}</span>
+                </div>
+
                 <h3>{{ category.name }}</h3>
-                <p>Common adulterants: {{ category.adulterants | join(', ') }}</p>
-                <a href="{{ url_for('upload') }}?category={{ key }}" class="btn btn-outline">Test {{ category.name }}</a>
-            </div>
+                <p class="fs-matrix-desc">
+                    {{ category_descriptions.get(key, 'Multi-modal image and chemical screening workflow for preliminary adulteration assessment.') }}
+                </p>
+
+                <div class="fs-adulterant-block">
+                    <span class="fs-adulterant-label">Commonly Reported Adulterants</span>
+                    <div class="fs-adulterant-chips">
+                        {% for adulterant in category.adulterants %}
+                        <span class="fs-adulterant-chip">{{ adulterant.replace('_', ' ') | title }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="fs-card-footer">
+                    <a href="{{ url_for('upload') }}?category={{ key }}" class="btn btn-primary fs-card-cta">
+                        <span>Analyze {{ category.name }}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </article>
             {% endfor %}
         </div>
     </div>
@@ -70,17 +123,24 @@
 
 <section class="stats-section">
     <div class="container">
-        <h2 class="section-title">System Statistics</h2>
+        <div class="fs-section-head">
+            <span class="fs-section-eyebrow">PLATFORM TELEMETRY</span>
+            <h2 class="section-title">System Statistics</h2>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-item">
+                <div class="fs-stat-icon">{{ ui_icon('chart', 'fs-stat-svg') }}</div>
                 <div class="stat-number" id="stat-total">-</div>
                 <div class="stat-label">Total Samples Tested</div>
             </div>
             <div class="stat-item">
+                <div class="fs-stat-icon fs-stat-icon-warn">{{ ui_icon('alert', 'fs-stat-svg') }}</div>
                 <div class="stat-number" id="stat-adulterated">-</div>
-                <div class="stat-label">Adulteration Detected</div>
+                <div class="stat-label">Adulteration Flagged</div>
             </div>
             <div class="stat-item">
+                <div class="fs-stat-icon fs-stat-icon-ok">{{ ui_icon('check', 'fs-stat-svg') }}</div>
                 <div class="stat-number" id="stat-pure">-</div>
                 <div class="stat-label">Pure Samples</div>
             </div>
@@ -91,14 +151,13 @@
 
 {% block scripts %}
 <script>
-    // Load statistics from API
     fetch('/api/stats')
-        .then(response => response.json())
-        .then(data => {
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
             document.getElementById('stat-total').textContent = data.total_samples || 0;
             document.getElementById('stat-adulterated').textContent = data.adulterated_detected || 0;
             document.getElementById('stat-pure').textContent = data.pure_samples || 0;
         })
-        .catch(error => console.log('Stats load error:', error));
+        .catch(function (error) { console.log('Stats load error:', error); });
 </script>
 {% endblock %}

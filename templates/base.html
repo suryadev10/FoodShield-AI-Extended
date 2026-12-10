@@ -1,4 +1,4 @@
-﻿
+﻿{% from '_icons.html' import ui_icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,32 +6,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}FoodShield AI{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <!-- Navigation -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <div class="nav-container">
             <a href="{{ url_for('index') }}" class="nav-logo">
-                <span class="nav-logo-icon">&#x1F6E1;&#xFE0F;</span> <strong>FoodShield AI</strong>
+                <span class="nav-logo-badge" aria-hidden="true">{{ ui_icon('shield', 'nav-logo-svg') }}</span>
+                <span>FoodShield AI</span>
             </a>
 
             <div class="nav-links">
-                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    {{ ui_icon('home', 'nav-icon') }}
+                    <span>Home</span>
+                </a>
 
-                <a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">Detect</a>
+                <a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">
+                    {{ ui_icon('scan', 'nav-icon') }}
+                    <span>Food Analysis</span>
+                </a>
 
-                <a href="{{ url_for('ftir_analysis') }}" class="nav-link {% if request.endpoint == 'ftir_analysis' %}active{% endif %}">FTIR Analysis</a>
+                <a href="{{ url_for('ftir_analysis') }}" class="nav-link {% if request.endpoint == 'ftir_analysis' %}active{% endif %}">
+                    {{ ui_icon('activity', 'nav-icon') }}
+                    <span>FTIR Analysis</span>
+                </a>
 
-                <a href="{{ url_for('dart_home') }}" class="nav-link {% if request.endpoint in ['dart_home', 'dart_category', 'dart_test', 'dart_sensory'] %}active{% endif %}">DART - Rapid Tests</a>
-                <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">History</a>
+                <a href="{{ url_for('dart_home') }}" class="nav-link {% if request.endpoint in ['dart_home', 'dart_category', 'dart_test', 'dart_sensory'] %}active{% endif %}">
+                    {{ ui_icon('flask', 'nav-icon') }}
+                    <span>Rapid Chemical Tests</span>
+                </a>
+
+                <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    {{ ui_icon('history', 'nav-icon') }}
+                    <span>Analysis History</span>
+                </a>
             </div>
 
             <div class="nav-user">
-                <span>DARK MODE</span>
-                 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode">
-                    🌙
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme">
+                    <span class="theme-icon-moon">{{ ui_icon('moon', 'theme-svg') }}</span>
+                    <span class="theme-icon-sun">{{ ui_icon('sun', 'theme-svg') }}</span>
+                    <span class="theme-toggle-text" id="themeToggleLabel">Dark Theme</span>
                 </button>
             </div>
         </div>
@@ -43,8 +61,8 @@
 
     <footer class="footer">
         <div class="footer-content">
-            <p>&copy; 2026 FoodShield AI - Capstone Project | Lovely Professional University</p>
-            <p>For educational and preliminary screening purposes only. Laboratory confirmation recommended.</p>
+            <p>&copy; 2026 FoodShield AI &mdash; Multi-Modal Food Adulteration Screening Platform | Lovely Professional University</p>
+            <p>For research and preliminary screening only. Accredited laboratory confirmation is required for definitive food-safety verification.</p>
         </div>
     </footer>
 
@@ -52,4 +70,3 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
-

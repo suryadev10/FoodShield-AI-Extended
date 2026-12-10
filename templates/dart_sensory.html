@@ -1,9 +1,36 @@
 {% extends 'base.html' %}
-{% block title %}Sensory Evaluation | DART | FoodShield AI{% endblock %}
+
+{% block title %}Sensory Evaluation | Rapid Chemical Tests | FoodShield AI{% endblock %}
+
 {% block content %}
-<div class="dart-breadcrumb"><a href="{{ url_for('dart_home') }}">DART</a><span>›</span><span>Sensory evaluation quick tests</span></div>
-<header class="dart-detail-header"><span class="dart-eyebrow">DART REFERENCE</span><h1>Sensory evaluation quick tests</h1><p>Warning signs listed in the FSSAI DART guide, presented with additional safety cautions.</p></header>
-<div class="dart-notice"><strong>Do not taste, sniff closely, or rub suspected adulterants on skin.</strong> Sensory observations are subjective and cannot confirm food safety.</div>
-<div class="dart-sensory-grid">{% for item in sensory_tests %}<article class="dart-panel"><span class="dart-eyebrow">{{ item.food }}</span><h2>{{ item.adulterant }}</h2><p>{{ item.method }}</p><div class="dart-safety-mini"><strong>Safety:</strong> {{ item.caution }}</div></article>{% endfor %}</div>
-<p class="dart-source-note">Paraphrased from the <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">FSSAI DART guide</a>.</p>
+<div class="dart-breadcrumb">
+  <a href="{{ url_for('dart_home') }}">Rapid Chemical Tests</a>
+  <span aria-hidden="true">&rsaquo;</span>
+  <span>Sensory Evaluation Quick Tests</span>
+</div>
+
+<header class="dart-detail-header">
+  <span class="dart-eyebrow">DART REFERENCE</span>
+  <h1>Sensory Evaluation Quick Tests</h1>
+  <p>Warning signs listed in the FSSAI DART guide, presented with laboratory safety cautions.</p>
+</header>
+
+<div class="dart-notice">
+  <strong>Safety Precaution:</strong> Do not taste, sniff closely, or rub suspected adulterants on skin. Sensory observations are subjective and cannot confirm food safety.
+</div>
+
+<div class="dart-sensory-grid">
+  {% for item in sensory_tests %}
+  <article class="dart-panel">
+    <span class="dart-eyebrow">{{ item.food }}</span>
+    <h2>{{ item.adulterant }}</h2>
+    <p>{{ item.method }}</p>
+    <div class="dart-safety-mini"><strong>Safety:</strong> {{ item.caution }}</div>
+  </article>
+  {% endfor %}
+</div>
+
+<p class="dart-source-note">
+  Paraphrased from the <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">FSSAI DART guide</a>.
+</p>
 {% endblock %}

@@ -1,13 +1,44 @@
 {% extends 'base.html' %}
-{% block title %}{{ category.name }} | DART | FoodShield AI{% endblock %}
+{% from '_icons.html' import category_icon %}
+
+{% block title %}{{ category.name }} | Rapid Chemical Tests | FoodShield AI{% endblock %}
+
 {% block content %}
-<div class="dart-breadcrumb"><a href="{{ url_for('dart_home') }}">DART</a><span>›</span><span>{{ category.name }}</span></div>
-<section class="dart-category-hero"><div class="dart-category-icon">{{ category.icon }}</div><div><span class="dart-eyebrow">DART CATEGORY</span><h1>{{ category.name }}</h1><p>{{ category.description }}</p></div><span class="dart-count">{{ tests|length }} tests</span></section>
-<div class="dart-notice"><strong>Screening only:</strong> Observations can have other causes. Never use a household test to certify purity or food safety.</div>
+<div class="dart-breadcrumb">
+  <a href="{{ url_for('dart_home') }}">Rapid Chemical Tests</a>
+  <span aria-hidden="true">&rsaquo;</span>
+  <span>{{ category.name }}</span>
+</div>
+
+<section class="dart-category-hero">
+  <div class="dart-category-icon">{{ category_icon(category.slug, 'fs-dart-svg') }}</div>
+  <div>
+    <span class="dart-eyebrow">SCREENING CATEGORY</span>
+    <h1>{{ category.name }}</h1>
+    <p>{{ category.description }}</p>
+  </div>
+  <span class="dart-count">{{ tests|length }} tests</span>
+</section>
+
+<div class="dart-notice">
+  <strong>Screening Only:</strong> Visual or physical observations can have multiple causes. Never use a household screening method to certify purity or food safety.
+</div>
+
 <section class="dart-test-list">
 {% for test in tests %}
-  <a class="dart-test-row" href="{{ url_for('dart_test', test_id=test.id) }}"><div class="dart-test-number">{{ loop.index }}</div><div class="dart-test-copy"><h2>{{ test.title }}</h2><p>Food: {{ test.food }} · Possible concern: {{ test.adulterant }}</p></div><span class="dart-arrow">→</span></a>
+  <a class="dart-test-row" href="{{ url_for('dart_test', test_id=test.id) }}">
+    <div class="dart-test-number">{{ loop.index }}</div>
+    <div class="dart-test-copy">
+      <h2>{{ test.title }}</h2>
+      <p>Food: {{ test.food }} &middot; Possible Concern: {{ test.adulterant }}</p>
+    </div>
+    <span class="dart-arrow" aria-hidden="true">&rarr;</span>
+  </a>
 {% endfor %}
 </section>
-<p class="dart-source-note">Content is paraphrased from the FSSAI DART household-awareness guide. <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">View the official source</a>.</p>
+
+<p class="dart-source-note">
+  Content is paraphrased from the FSSAI DART household-awareness guide.
+  <a href="https://www.eatrightindia.gov.in/dart/" target="_blank" rel="noopener">View the official source</a>.
+</p>
 {% endblock %}

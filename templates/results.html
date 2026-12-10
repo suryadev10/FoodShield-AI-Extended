@@ -1,6 +1,5 @@
-﻿
-
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
+{% from '_icons.html' import ui_icon %}
 
 {% block title %}Analysis Results - FoodShield AI{% endblock %}
 
@@ -11,15 +10,15 @@
     <!-- Header -->
     <div class="results-header">
         <div>
-            <span class="results-eyebrow">FOODSHIELD AI / ANALYSIS REPORT</span>
+            <span class="results-eyebrow">FOODSHIELD AI &middot; SCREENING REPORT</span>
             <h1>Analysis Results</h1>
-            <p class="results-subtitle">Your food sample screening report is ready.</p>
+            <p class="results-subtitle">Preliminary food sample screening report and multi-modal assessment.</p>
         </div>
 
         <div class="result-meta">
-            <span><strong>Food:</strong> {{ food_name }}</span>
+            <span><strong>Food Matrix:</strong> {{ food_name }}</span>
             <span><strong>Sample ID:</strong> #{{ sample_id }}</span>
-            <span><strong>Date:</strong> {{ timestamp }}</span>
+            <span><strong>Timestamp:</strong> {{ timestamp }}</span>
         </div>
     </div>
 
@@ -34,11 +33,14 @@
 
             <div class="assessment-badge {% if fusion_result.is_adulterated == true %}badge-danger assessment-badge-adulterated{% elif fusion_result.is_adulterated == false %}badge-success assessment-badge-pure{% else %}badge-warning{% endif %}">
                 {% if fusion_result.is_adulterated == true %}
-                    ⚠ Possible Adulteration
+                    {{ ui_icon('alert', 'fs-badge-icon') }}
+                    <span>Possible Adulteration</span>
                 {% elif fusion_result.is_adulterated == false %}
-                    ✓ No Adulteration Detected
+                    {{ ui_icon('check', 'fs-badge-icon') }}
+                    <span>No Adulteration Detected</span>
                 {% else %}
-                    ◉ Assessment Available
+                    {{ ui_icon('info', 'fs-badge-icon') }}
+                    <span>Assessment Available</span>
                 {% endif %}
             </div>
         </div>
@@ -78,9 +80,9 @@
 
         {% if primary_result and primary_result.adulteration_percentage is defined %}
         <div class="result-highlight">
-            <span>Estimated Wheat-Flour Adulteration</span>
+            <span>Estimated Adulteration Level</span>
             <strong>{{ primary_result.adulteration_percentage }}%</strong>
-            <small>Model estimate, not a laboratory measurement.</small>
+            <small>Preliminary model estimate; not a certified laboratory quantification.</small>
         </div>
         {% endif %}
 
@@ -95,7 +97,7 @@
         {% if (hi is string and hi) or (hi is mapping and hi.has_info is defined and hi.has_info) %}
         <div class="result-card health-impact">
             <div class="result-card-heading">
-                <span class="result-icon">♡</span>
+                <span class="result-icon">{{ ui_icon('heart-pulse', 'fs-result-svg') }}</span>
                 <div>
                     <span class="results-eyebrow">SAFETY INFORMATION</span>
                     <h2>Health Impact Assessment</h2>
@@ -107,7 +109,7 @@
                     <p><strong>Health Effects:</strong> {{ hi }}</p>
                 {% else %}
                     {% if hi.adulterant %}
-                    <p><strong>Adulterant:</strong> {{ hi.adulterant }}</p>
+                    <p><strong>Adulterant:</strong> {{ hi.adulterant.replace('_', ' ') | title }}</p>
                     {% endif %}
 
                     {% if hi.health_effects %}
@@ -138,7 +140,7 @@
         <!-- Machine learning details -->
         <div class="result-card ml-details">
             <div class="result-card-heading">
-                <span class="result-icon">✧</span>
+                <span class="result-icon">{{ ui_icon('cpu', 'fs-result-svg') }}</span>
                 <div>
                     <span class="results-eyebrow">MODEL INFORMATION</span>
                     <h2>ML Detection Details</h2>
@@ -149,7 +151,7 @@
             <div class="ml-result-item">
                 <h3>{{ primary_result.model_used or 'Primary Detection Model' }}</h3>
 
-                <p><strong>Prediction:</strong> {{ primary_result.prediction or 'Unknown' | title }}</p>
+                <p><strong>Prediction:</strong> {{ (primary_result.prediction or 'Unknown') | string | replace('_', ' ') | title }}</p>
 
                 {% if primary_result.confidence is defined and primary_result.confidence is not none %}
                 <p><strong>Confidence:</strong> {{ "%.1f"|format(primary_result.confidence * 100) }}%</p>
@@ -165,13 +167,13 @@
 
                 {% if primary_result.model_used == 'OpenCV Milk Colour Screening' %}
                 <div class="milk-screening-details">
-                    <p><strong>Screening score (heuristic):</strong> {{ primary_result.visual_screening_score }}</p>
-                    <small>This score is not an AI probability or laboratory measurement.</small>
+                    <p><strong>Screening Score (Heuristic):</strong> {{ primary_result.visual_screening_score }}</p>
+                    <small>Heuristic visual indicator only; not an AI probability or laboratory measurement.</small>
 
                     {% if primary_result.features %}
-                    <p><strong>Average saturation:</strong> {{ primary_result.features.average_saturation }}</p>
-                    <p><strong>Average brightness:</strong> {{ primary_result.features.average_brightness }}</p>
-                    <p><strong>Yellow colour value:</strong> {{ primary_result.features.yellow_colour_value }}</p>
+                    <p><strong>Average Saturation:</strong> {{ primary_result.features.average_saturation }}</p>
+                    <p><strong>Average Brightness:</strong> {{ primary_result.features.average_brightness }}</p>
+                    <p><strong>Yellow Colour Value:</strong> {{ primary_result.features.yellow_colour_value }}</p>
                     {% endif %}
                 </div>
                 {% endif %}
@@ -185,7 +187,7 @@
             {% if ml_results and ml_results.svm %}
             <div class="ml-result-item">
                 <h3>Alternative Model: SVM</h3>
-                <p><strong>Prediction:</strong> {{ ml_results.svm.prediction or 'Unknown' | title }}</p>
+                <p><strong>Prediction:</strong> {{ (ml_results.svm.prediction or 'Unknown') | string | replace('_', ' ') | title }}</p>
 
                 {% if ml_results.svm.confidence is defined and ml_results.svm.confidence is not none %}
                 <p><strong>Confidence:</strong> {{ "%.1f"|format(ml_results.svm.confidence * 100) }}%</p>
@@ -196,9 +198,15 @@
             {% if chemical_result %}
             <div class="ml-result-item chemical-result">
                 <h3>Chemical Test</h3>
-                <p><strong>Test Type:</strong> {{ chemical_result.test_type }}</p>
-                <p><strong>Result:</strong> {{ chemical_result.result_value }}</p>
-                <small>Chemical test results are displayed separately from the V2 image prediction.</small>
+                <p><strong>Test Type:</strong> {{ (chemical_result.test_type or '') | replace('_', ' ') | title }}</p>
+                <p><strong>Result:</strong> {{ (chemical_result.result_value or '') | replace('_', ' ') | title }}</p>
+                <small>
+                    {% if primary_result and primary_result.model_used and 'V2' in primary_result.model_used %}
+                        Chemical test results are displayed separately from the V2 image prediction.
+                    {% else %}
+                        Chemical screening inputs are recorded alongside image model findings.
+                    {% endif %}
+                </small>
             </div>
             {% endif %}
         </div>
@@ -209,7 +217,7 @@
     {% if fusion_result.explanation is defined and fusion_result.explanation %}
     <div class="result-card explanation-card">
         <div class="result-card-heading">
-            <span class="result-icon">✧</span>
+            <span class="result-icon">{{ ui_icon('clipboard', 'fs-result-svg') }}</span>
             <div>
                 <span class="results-eyebrow">DETAILED INTERPRETATION</span>
                 <h2>AI-Assisted Explanation</h2>
@@ -223,7 +231,7 @@
     {% elif fusion_result.explanation_snapshot is defined and fusion_result.explanation_snapshot %}
     <div class="result-card explanation-card">
         <div class="result-card-heading">
-            <span class="result-icon">✧</span>
+            <span class="result-icon">{{ ui_icon('clipboard', 'fs-result-svg') }}</span>
             <div>
                 <span class="results-eyebrow">DETAILED INTERPRETATION</span>
                 <h2>AI-Assisted Explanation</h2>
@@ -238,24 +246,24 @@
     <!-- Actions -->
     <div class="results-actions">
         <a href="{{ url_for('download_report', sample_id=sample_id) }}" class="btn btn-primary">
-            ↓ Download Full Report
+            {{ ui_icon('download', 'fs-btn-svg') }}
+            <span>Download Full Report</span>
         </a>
 
         <a href="{{ url_for('history') }}" class="btn btn-outline">
-            View History →
+            {{ ui_icon('history', 'fs-btn-svg') }}
+            <span>View Analysis History</span>
         </a>
 
         <a href="{{ url_for('upload') }}" class="btn btn-outline">
-            + Test Another Sample
+            {{ ui_icon('scan', 'fs-btn-svg') }}
+            <span>Analyze Another Sample</span>
         </a>
     </div>
 
     <!-- Disclaimer -->
     <div class="results-disclaimer">
-        <strong>Important:</strong>
-        Image-based analysis is preliminary screening. Model predictions are estimates
-        and are not a substitute for laboratory testing. Laboratory confirmation is
-        required before making food-safety decisions.
+        <strong>Disclaimer:</strong> This report is generated by an automated AI-assisted screening system for educational and preliminary evaluation purposes only. It is not a certified laboratory test. Consult an accredited food testing laboratory before making regulatory, commercial, or health decisions.
     </div>
 
 </div>
